@@ -1,5 +1,6 @@
 import { toISO, type ISODate } from '../domain/dates'
 import { makeBackup, type BackupData, type BackupFile } from '../domain/backup'
+import { fillMissions } from '../domain/game'
 import { redistribute } from '../domain/plan'
 import type { Units } from '../domain/units'
 import type { Activity, Challenge, PlanDay } from '../domain/types'
@@ -12,8 +13,10 @@ export interface Settings {
   units: Units
   mode: 'auto' | 'light' | 'dark'
   theme: string
+  /** Oculta el juego y deja solo plan y progreso. */
+  simple: boolean
 }
-export const DEFAULT_SETTINGS: Settings = { units: 'km', mode: 'auto', theme: 'sol' }
+export const DEFAULT_SETTINGS: Settings = { units: 'km', mode: 'auto', theme: 'sol', simple: false }
 
 export const setKV = (key: string, value: unknown) => db.kv.put({ key, value })
 export async function patchSettings(patch: Partial<Settings>): Promise<void> {
@@ -34,6 +37,8 @@ export async function syncPlan(today: ISODate = clockToday()): Promise<void> {
     const acts = await db.activities.where('challengeId').equals(c.id).toArray()
     const next = redistribute(days, acts, c.goals, today)
     await db.planDays.bulkPut(next.filter((d, i) => d !== days[i]))
+    const missions = fillMissions(c.missions, c, next, today)
+    if (missions !== c.missions) await db.challenges.update(c.id, { missions })
   })
 }
 
@@ -43,6 +48,7 @@ export async function createChallenge(c: Challenge, days: PlanDay[]): Promise<vo
     await db.challenges.add(c)
     await db.planDays.bulkAdd(days)
   })
+  await syncPlan()
 }
 
 /** Guarda un plan ya confirmado por la persona. */

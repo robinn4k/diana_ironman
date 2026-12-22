@@ -112,3 +112,12 @@ export function Group({ label, hint, children }: { label: string; hint?: ReactNo
     </div>
   )
 }
+
+export function Toggle({ label, hint, on, onChange }: { label: string; hint?: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="flex min-h-12 w-full items-center gap-3 text-left">
+      <span className="flex-1"><b>{label}</b>{hint && <span className="block text-sm text-muted">{hint}</span>}</span>
+      <span aria-hidden="true" className={`flex h-8 w-14 shrink-0 items-center rounded-full p-1 transition-colors ${on ? 'justify-end bg-run' : 'bg-line'}`}><span className="size-6 rounded-full bg-card" /></span>
+    </button>
+  )
+}

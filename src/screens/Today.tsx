@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { addDays, diffDays } from '../domain/dates'
 import { findIssues } from '../domain/plan'
 import { fractions, overall } from '../domain/stats'
@@ -8,12 +9,17 @@ import { t } from '../i18n/es'
 import { cap, longDate } from '../i18n/format'
 import { useChallenge } from '../state/app'
 import { Bar, KindBadge, KindIcon, Title } from '../ui/bits'
+import { GameStrip, Missions } from '../ui/game'
+import { Recovery } from '../ui/Recovery'
 import { PlusIcon, WarnIcon } from '../ui/icons'
 
 const BACKUP_EVERY = 7
 
 export function Today() {
-  const { challenge, days, activities, acts, today, settings: { units }, status, backups } = useChallenge()
+  const nav = useNavigate()
+  const recover = (useLocation().state as { recover?: boolean } | null)?.recover
+  const [stop, setStop] = useState(false)
+  const { challenge, days, activities, acts, today, settings: { units }, status, backups, game } = useChallenge()
   const day = days.find((d) => d.date === today)
   const next = days.find((d) => d.date === addDays(today, 1))
   const s = day && status(day)
@@ -30,6 +36,7 @@ export function Today() {
   return (
     <div className="grid gap-4">
       <Title>{cap(longDate(today))}</Title>
+      {game && <GameStrip game={game} />}
       {finished ? <p className="card num text-center text-3xl">{t.today.finished}</p> : (
         <section className="card">
           {day && s ? <>
@@ -47,6 +54,8 @@ export function Today() {
         </section>
       )}
       {today >= challenge.startDate && <Link to="/actividad" className="btn btn-main"><PlusIcon />{t.today.add}</Link>}
+      {s === 'pending' && <button className="btn" onClick={() => setStop(true)}><KindIcon kind="rest" size={20} />{t.recovery.ask}</button>}
+      {game?.weeks.filter((w) => w.current).map((w) => <Missions key={w.start} weeks={[w]} />)}
       <section className="card grid gap-2">
         <div className="mb-1 flex items-baseline justify-between"><p><span className="num text-3xl">{Math.floor(overall(f) * 100 + 1e-9)}%</span> {t.today.totalDone}</p>
           <p className="font-bold">{left > 0 ? t.today.left(left) : t.today.over}</p></div>
@@ -55,6 +64,8 @@ export function Today() {
       {next && !finished && <p className="flex items-center justify-center gap-2 font-semibold text-muted">{t.today.tomorrow}: <KindIcon kind={next.kind} size={20} />{t.kind[next.kind]}{next.meters > 0 && next.kind !== 'rest' ? `, ${formatDistance(next.meters, units, next.kind)}` : ''}</p>}
       {issues.length > 0 && <Link to="/plan" className="card flex items-center gap-3 border-2 border-bike font-bold"><WarnIcon className="shrink-0 text-bike" />
         {issues.every((i) => i.type === 'unassigned') ? t.issues.overTitle : t.issues.title}</Link>}
+      {recover && <Recovery from="activity" onClose={() => nav('/hoy', { replace: true, state: null })} />}
+      {stop && <Recovery from="today" onClose={() => setStop(false)} />}
       {since >= BACKUP_EVERY && (
         <section className="card">
           <h2 className="text-xl">{t.today.backupTitle}</h2>

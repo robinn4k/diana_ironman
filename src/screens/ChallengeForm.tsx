@@ -44,7 +44,7 @@ export function ChallengeForm({ draft, onChange, onDone }: { draft: Draft; onCha
     setTried(true)
     if (!ok) return
     onDone({ id: newId(), startDate: draft.start, days, level: draft.level, restWeekdays: draft.restWeekdays,
-      restDates: draft.restDates.filter((d) => range.includes(d)), status: 'active', createdAt: now(),
+      restDates: draft.restDates.filter((d) => range.includes(d)), status: 'active', createdAt: now(), missions: [], prizes: {},
       goals: { swim: draft.goals.swim.meters!, bike: draft.goals.bike.meters!, run: draft.goals.run.meters! } })
   }
 

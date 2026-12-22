@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { deleteActivity, saveActivity } from '../db/repo'
 import { isISODate, type ISODate } from '../domain/dates'
+import { needsRecovery } from '../domain/game'
 import { DISCIPLINES, type Activity, type Discipline } from '../domain/types'
 import { checkPlausible, formatDistance, formatPace, fromMeters, inputNumber, parseDecimal, toMeters, type Units } from '../domain/units'
 import { t } from '../i18n/es'
@@ -112,7 +113,7 @@ function Form({ old }: { old?: Activity }) {
     }
     await saveActivity(a)
     toast(t.activity.saved)
-    nav(old ? '/progreso' : '/hoy', { replace: true })
+    nav(old ? '/progreso' : '/hoy', { replace: true, state: { recover: date === today && needsRecovery(a) } })
   }
   const remove = async () => {
     if (!old) return

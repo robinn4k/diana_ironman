@@ -1,8 +1,9 @@
 import { isISODate } from './dates'
+import type { MissionId } from './game'
 import { DISCIPLINES, LEVELS, type Activity, type Challenge, type PlanDay } from './types'
 
 /** Versión de los datos: la misma que usa Dexie. Al subirla, añade un paso en MIGRATIONS. */
-export const SCHEMA = 1
+export const SCHEMA = 2
 
 export interface BackupData {
   challenges: Challenge[]
@@ -14,7 +15,11 @@ export interface BackupFile { app: 'lazy-iron'; schema: number; exportedAt: stri
 
 type Raw = Record<string, unknown[]>
 /** Paso N: transforma datos de la versión N en datos de la N+1. */
-export const MIGRATIONS: Record<number, (data: Raw) => Raw> = {}
+export const MIGRATIONS: Record<number, (data: Raw) => Raw> = {
+  1: (d) => ({ ...d, challenges: d.challenges.map((c) => addGameFields(c as object)) }),
+}
+/** v2: misiones y premios viven en el reto. */
+export const addGameFields = <T extends object>(c: T) => ({ missions: [], prizes: {}, ...c })
 
 export function migrate(data: Raw, from: number): Raw {
   let out = data
@@ -25,6 +30,7 @@ export function migrate(data: Raw, from: number): Raw {
 export type BackupError = 'notJson' | 'notOurs' | 'newer' | 'damaged'
 export type BackupResult = { ok: true; file: BackupFile } | { ok: false; error: BackupError }
 
+const MISSIONS: MissionId[] = ['swim', 'bike', 'run', 'rests', 'steady', 'feelings', 'backup', 'sleep', 'note']
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const str = (v: unknown) => typeof v === 'string' && v.length > 0
 const int = (v: unknown, min: number, max: number) => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max
@@ -36,7 +42,10 @@ const isChallenge = (v: unknown) => isObj(v) && str(v.id) && isISODate(v.startDa
   isObj(v.goals) && DISCIPLINES.every((d) => int((v.goals as Record<string, unknown>)[d], 1, 1e9)) &&
   Array.isArray(v.restWeekdays) && v.restWeekdays.every((x) => int(x, 0, 6)) &&
   Array.isArray(v.restDates) && v.restDates.every(isISODate) &&
-  LEVELS.includes(v.level as never) && (v.status === 'active' || v.status === 'archived') && num(v.createdAt, 0, 1e15)
+  LEVELS.includes(v.level as never) && (v.status === 'active' || v.status === 'archived') && num(v.createdAt, 0, 1e15) &&
+  Array.isArray(v.missions) && v.missions.every((w) => isObj(w) && isISODate(w.start) && isISODate(w.end) &&
+    Array.isArray(w.items) && w.items.every((i) => isObj(i) && MISSIONS.includes(i.id as never) && int(i.target, 1, 1000))) &&
+  isObj(v.prizes) && Object.values(v.prizes).every((x) => typeof x === 'string')
 const isPlanDay = (v: unknown) => isObj(v) && str(v.challengeId) && isISODate(v.date) && (v.kind === 'rest' || discipline(v.kind)) &&
   int(v.meters, 0, 1e9) && int(v.base, 0, 1e9) && opt(v.wellbeing, (x) => typeof x === 'boolean')
 const isActivity = (v: unknown) => isObj(v) && str(v.id) && str(v.challengeId) && isISODate(v.date) && discipline(v.discipline) &&

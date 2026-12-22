@@ -6,7 +6,10 @@ import { DISCIPLINES, LEVELS } from '../domain/types'
 import { fromMeters, inputNumber, parseDecimal, toMeters } from '../domain/units'
 import { t } from '../i18n/es'
 import { useChallenge } from '../state/app'
-import { Choice, Confirm, Field, Group, KindIcon, Sheet, Title } from '../ui/bits'
+import { Choice, Confirm, Field, Group, KindIcon, Sheet, Title, Toggle } from '../ui/bits'
+import { Achievements, Missions } from '../ui/game'
+import { isDev } from '../state/clock'
+import { DevPanel, toggleDev } from './Dev'
 import { BackupCard } from './Backup'
 
 function EditChallenge({ onClose }: { onClose: () => void }) {
@@ -50,23 +53,27 @@ function EditChallenge({ onClose }: { onClose: () => void }) {
 }
 
 export function Profile() {
-  const { settings, challenge } = useChallenge()
+  const { settings, challenge, game } = useChallenge()
   const [open, setOpen] = useState<'edit' | 'new'>()
   return (
     <div className="grid gap-5">
       <Title>{t.profile.title}</Title>
+      {game && <><Missions weeks={game.weeks} /><Achievements list={game.achievements} /></>}
       <BackupCard />
+      {isDev() && <DevPanel />}
       <section className="card grid gap-4">
         <h2 className="text-2xl">{t.profile.settings}</h2>
         <Group label={t.create.units}><Choice label={t.create.units} value={settings.units} onChange={(units) => void patchSettings({ units })} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: 'mi' }]} /></Group>
         <Group label={t.profile.mode}><Choice label={t.profile.mode} value={settings.mode} onChange={(mode) => void patchSettings({ mode })}
           options={(['auto', 'light', 'dark'] as const).map((m) => ({ value: m, label: t.profile.modes[m] }))} /></Group>
+        <Toggle label={t.profile.simple} hint={t.profile.simpleHint} on={settings.simple} onChange={(simple) => void patchSettings({ simple })} />
       </section>
       <section className="card grid gap-3">
         <h2 className="text-2xl">{t.profile.challenge}</h2>
         <button className="btn" onClick={() => setOpen('edit')}>{t.profile.editChallenge}</button>
         <button className="btn" onClick={() => setOpen('new')}>{t.profile.newChallenge}</button>
       </section>
+      {!isDev() && <section className="card grid gap-2"><button className="btn" onClick={() => toggleDev(true)}>{t.dev.enter}</button><p className="text-sm text-muted">{t.dev.enterHint}</p></section>}
       {open === 'edit' && <EditChallenge onClose={() => setOpen(undefined)} />}
       {open === 'new' && <Confirm title={t.profile.newTitle} body={t.profile.newBody} yes={t.profile.newYes} danger onYes={() => void archiveChallenge(challenge.id)} onClose={() => setOpen(undefined)} />}
     </div>

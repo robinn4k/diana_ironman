@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { db, DEFAULT_SETTINGS, syncPlan, type Settings } from '../db/repo'
 import type { ISODate } from '../domain/dates'
+import { computeGame, type Game } from '../domain/game'
 import { averageSession, byDate, dayStatus, type DayStatus } from '../domain/status'
 import type { Activity, Challenge, PlanDay } from '../domain/types'
 import { today as clockToday } from './clock'
@@ -14,6 +15,8 @@ export interface AppData {
   days: PlanDay[]
   activities: Activity[]
   acts: Map<ISODate, Activity[]>
+  /** null en modo simple */
+  game: Game | null
   status: (day: PlanDay) => DayStatus
 }
 
@@ -54,10 +57,12 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
     if (!raw) return null
     const acts = byDate(raw.activities)
     const avg = averageSession(raw.days)
+    const settings = { ...DEFAULT_SETTINGS, ...(raw.kv.settings as Partial<Settings>) }
+    const backups = (raw.kv.backups as ISODate[] | undefined) ?? []
     return {
       today, challenge: raw.challenge, days: raw.days, activities: raw.activities, acts,
-      settings: { ...DEFAULT_SETTINGS, ...(raw.kv.settings as Partial<Settings>) },
-      backups: (raw.kv.backups as ISODate[] | undefined) ?? [],
+      settings, backups,
+      game: raw.challenge && !settings.simple ? computeGame({ challenge: raw.challenge, days: raw.days, activities: raw.activities, backups, today }) : null,
       status: (d) => dayStatus(d, acts.get(d.date) ?? [], today, avg),
     }
   }, [raw, today])

@@ -21,6 +21,13 @@ describe('copias', () => {
     expect(parseBackup(JSON.stringify({ app: 'lazy-iron', schema: SCHEMA + 1, data: {} }))).toEqual({ ok: false, error: 'newer' })
     expect(parseBackup(JSON.stringify({ app: 'lazy-iron', schema: 1, exportedAt: '2026-06-02', data: {} }))).toEqual({ ok: false, error: 'damaged' })
   })
+  it('acepta copias de la versión 1 y las actualiza', () => {
+    const d: any = data()
+    for (const x of d.challenges) { delete x.missions; delete x.prizes }
+    const r = parseBackup(JSON.stringify({ app: 'lazy-iron', schema: 1, exportedAt: '2026-06-02T00:00:00Z', data: d }))
+    expect(r.ok && r.file.schema).toBe(SCHEMA)
+    expect(r.ok && r.file.data).toEqual(JSON.parse(JSON.stringify({ ...d, challenges: [{ ...d.challenges[0], missions: [], prizes: {} }] })))
+  })
   it('rechaza datos incoherentes', () => {
     for (const f of [
       (d: any) => { d.activities[0].meters = -5 },
@@ -31,6 +38,7 @@ describe('copias', () => {
       (d: any) => { d.challenges[0].goals.run = 0 },
       (d: any) => { d.challenges.push({ ...d.challenges[0], id: 'c2' }) },
       (d: any) => { delete d.kv },
+      (d: any) => { d.challenges[0].missions = [{ start: '2026-06-01', end: '2026-06-07', items: [{ id: 'volar', target: 1 }] }] },
     ]) expect(broken(f)).toEqual({ ok: false, error: 'damaged' })
   })
 })

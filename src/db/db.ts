@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie'
+import { addGameFields } from '../domain/backup'
 import type { Activity, Challenge, PlanDay } from '../domain/types'
 
 export interface KV { key: string; value: unknown }
@@ -18,5 +19,6 @@ export class LazyDB extends Dexie {
       activities: 'id, challengeId, date',
       kv: 'key',
     })
+    this.version(2).stores({}).upgrade((tx) => tx.table('challenges').toCollection().modify((c, ref) => { ref.value = addGameFields(c) }))
   }
 }

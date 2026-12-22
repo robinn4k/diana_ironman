@@ -7,6 +7,9 @@ export type PerDiscipline<T = number> = Record<Discipline, T>
 export type Level = 'beginner' | 'medium' | 'advanced'
 export const LEVELS: readonly Level[] = ['beginner', 'medium', 'advanced']
 
+/** Misiones fijadas al empezar cada semana. Si se cumplen o no, siempre se calcula. */
+export interface MissionWeek { start: ISODate; end: ISODate; items: { id: string; target: number }[] }
+
 export interface Challenge {
   id: string
   startDate: ISODate
@@ -18,6 +21,9 @@ export interface Challenge {
   level: Level
   status: 'active' | 'archived'
   createdAt: number
+  missions: MissionWeek[]
+  /** Premios reales, por punto de control. */
+  prizes: Record<string, string>
 }
 
 export interface PlanDay {
