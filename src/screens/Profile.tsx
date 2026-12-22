@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { applyPlan, archiveChallenge, patchSettings } from '../db/repo'
+import { applyPlan, archiveChallenge, db, patchSettings } from '../db/repo'
 import { diffDays } from '../domain/dates'
 import { MAX_DAYS, replan } from '../domain/plan'
 import { DISCIPLINES, LEVELS } from '../domain/types'
@@ -9,7 +9,10 @@ import { useChallenge } from '../state/app'
 import { Choice, Confirm, Field, Group, KindIcon, Sheet, Title, Toggle } from '../ui/bits'
 import { Achievements, Missions } from '../ui/game'
 import { isDev } from '../state/clock'
+import { FontCard } from './FontCard'
 import { DevPanel, toggleDev } from './Dev'
+import { Prizes } from './Adventure'
+import { CharacterCard } from './Wardrobe'
 import { BackupCard } from './Backup'
 
 function EditChallenge({ onClose }: { onClose: () => void }) {
@@ -58,7 +61,7 @@ export function Profile() {
   return (
     <div className="grid gap-5">
       <Title>{t.profile.title}</Title>
-      {game && <><Missions weeks={game.weeks} /><Achievements list={game.achievements} /></>}
+      {game && <><CharacterCard /><Missions weeks={game.weeks} /><Achievements list={game.achievements} /><Prizes /></>}
       <BackupCard />
       {isDev() && <DevPanel />}
       <section className="card grid gap-4">
@@ -66,8 +69,10 @@ export function Profile() {
         <Group label={t.create.units}><Choice label={t.create.units} value={settings.units} onChange={(units) => void patchSettings({ units })} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: 'mi' }]} /></Group>
         <Group label={t.profile.mode}><Choice label={t.profile.mode} value={settings.mode} onChange={(mode) => void patchSettings({ mode })}
           options={(['auto', 'light', 'dark'] as const).map((m) => ({ value: m, label: t.profile.modes[m] }))} /></Group>
-        <Toggle label={t.profile.simple} hint={t.profile.simpleHint} on={settings.simple} onChange={(simple) => void patchSettings({ simple })} />
+        {!settings.simple && <Toggle label={t.profile.sound} on={settings.sound} onChange={(sound) => void patchSettings({ sound })} />}
+        <Toggle label={t.profile.simple} hint={t.profile.simpleHint} on={settings.simple} onChange={(simple) => { void db.kv.delete('seen'); void patchSettings({ simple }) }} />
       </section>
+      <FontCard />
       <section className="card grid gap-3">
         <h2 className="text-2xl">{t.profile.challenge}</h2>
         <button className="btn" onClick={() => setOpen('edit')}>{t.profile.editChallenge}</button>

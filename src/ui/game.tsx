@@ -3,7 +3,9 @@ import { LEVEL_XP, XP_MISSION, XP_REST, type Achievement, type Game, type Missio
 import { t } from '../i18n/es'
 import { monthDay } from '../i18n/format'
 import { Bar, KindIcon, Sheet, type Kind } from './bits'
-import { CheckIcon, FlameIcon, LockIcon, ShieldIcon, TargetIcon } from './icons'
+import { MISSION_PETS } from '../domain/pets'
+import { Paw, PetFace } from './PetFace'
+import { FlameIcon, LockIcon, ShieldIcon, TargetIcon } from './icons'
 
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' })
 
@@ -79,9 +81,8 @@ function MissionRow({ m }: { m: Mission }) {
   return (
     <li className="py-2">
       <div className="flex items-center gap-3">
-        <span className={`grid size-9 shrink-0 place-items-center rounded-full ${m.state === 'done' ? 'bg-run text-card' : 'bg-sunk'}`}>
-          {m.state === 'done' ? <CheckIcon size={20} /> : <TargetIcon size={20} />}</span>
-        <span className={`flex-1 font-semibold leading-snug ${m.state === 'waived' ? 'text-muted' : ''}`}>{t.missions.names[m.id](m.target)}
+        <PetFace pet={MISSION_PETS[m.id]} mood={m.state === 'done' ? 'happy' : m.state === 'active' ? 'awake' : 'sleep'} size={52} className="shrink-0" />
+        <span className={`flex-1 font-semibold leading-snug ${m.state === 'waived' ? 'text-muted' : ''}`}><span className="block text-sm font-bold text-muted">{MISSION_PETS[m.id].name}{m.state === 'done' && ` · ${t.missions.happy}`}</span>{t.missions.names[m.id](m.target)}
           {m.state === 'waived' && <span className="block text-sm font-normal">{t.missions.waived}</span>}
           {m.state === 'missed' && <span className="block text-sm font-normal text-muted">{t.missions.missed}</span>}</span>
         {m.state !== 'waived' && <span className="num text-lg">{m.have}/{m.target}</span>}
@@ -117,7 +118,7 @@ export function Medal({ index, unlocked, size = 52 }: { index: number; unlocked:
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
       <polygon points={pts} fill={unlocked ? hue : 'var(--sunk)'} stroke={unlocked ? hue : 'var(--line)'} strokeWidth="5" strokeLinejoin="round" />
-      {unlocked ? <><circle cx="32" cy="32" r="16" fill="var(--accent)" /><path d={index % 3 === 0 ? 'm24 33 6 6 11-13' : index % 3 === 1 ? 'M32 21l3.300 7 7.700 1-5.600 5.300 1.400 7.700-6.800-3.700-6.800 3.700 1.400-7.700L21 29l7.700-1Z' : 'M34 20l-9 14h7l-2 10 9-14h-7Z'} fill={index % 3 ? 'var(--on-accent)' : 'none'} stroke="var(--on-accent)" strokeWidth={index % 3 ? 0 : 4.500} strokeLinecap="round" strokeLinejoin="round" /></>
+      {unlocked ? <><circle cx="32" cy="32" r="16" fill="var(--accent)" /><g transform="translate(20 20)" color="var(--on-accent)">{index % 2 ? <Paw size={24} /> : <path d={index % 4 ? 'M12 20.500S2.500 14.500 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 6-9.500 12-9.500 12Z' : 'm12 2.500 2.800 6 6.500.8-4.800 4.500 1.300 6.500-5.800-3.200-5.800 3.200 1.300-6.500L2.700 9.300l6.500-.8Z'} fill="currentColor" />}</g></>
         : <g transform="translate(20 20)" color="var(--muted)"><LockIcon size={24} /></g>}
     </svg>
   )

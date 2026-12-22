@@ -8,7 +8,7 @@ for (const [name, size, scale] of [
   ['icon-192', 192, 1], ['icon-512', 512, 1], ['icon-maskable-512', 512, 0.86], ['apple-touch-icon', 180, 1],
 ]) {
   const page = await browser.newPage({ viewport: { width: size, height: size } })
-  await page.setContent(`<body style="margin:0;background:#232a5c;overflow:hidden">
+  await page.setContent(`<body style="margin:0;background:#503429;overflow:hidden">
     <div style="width:${size}px;height:${size}px">${svg.replace('viewBox="0 0 512 512"',
       `viewBox="${scale === 1 ? '0 0 512 512' : '-41 -82 594 594'}" preserveAspectRatio="none" width="${size}" height="${size}"`)
       .replace(/M0 (\d+)q128-(\d+) 256 0t256 0v\d+H0z/g, 'M-256 $1q128 $2 256 0t256 0t256 0t256 0v400H-256z')}</div>`)

@@ -11,8 +11,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/figtree": "^5.3.1",
-    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource-variable/comfortaa": "^5.3.1",
+    "@fontsource-variable/quicksand": "^5.3.1",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "leaflet": "^1.9.4",

@@ -15,8 +15,9 @@ export interface Settings {
   theme: string
   /** Oculta el juego y deja solo plan y progreso. */
   simple: boolean
+  sound: boolean
 }
-export const DEFAULT_SETTINGS: Settings = { units: 'km', mode: 'auto', theme: 'sol', simple: false }
+export const DEFAULT_SETTINGS: Settings = { units: 'km', mode: 'auto', theme: 'rosa', simple: false, sound: false }
 
 export const setKV = (key: string, value: unknown) => db.kv.put({ key, value })
 export async function patchSettings(patch: Partial<Settings>): Promise<void> {
@@ -76,6 +77,13 @@ const activityTx = <T>(fn: () => Promise<T>) =>
   })
 export const saveActivity = (a: Activity) => activityTx(async () => { await db.activities.put(a) })
 export const deleteActivity = (id: string) => activityTx(() => db.activities.delete(id))
+
+export async function savePrize(id: string, place: string, text: string): Promise<void> {
+  await db.challenges.where('id').equals(id).modify((c) => {
+    if (text) c.prizes = { ...c.prizes, [place]: text }
+    else { const { [place]: _gone, ...rest } = c.prizes; c.prizes = rest }
+  })
+}
 
 export const archiveChallenge = (id: string) => db.challenges.update(id, { status: 'archived' })
 

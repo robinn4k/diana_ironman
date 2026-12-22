@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { askPersistence, createChallenge, patchSettings } from '../db/repo'
+import { askPersistence, createChallenge, patchSettings, setKV } from '../db/repo'
 import { generatePlan } from '../domain/plan'
 import { averageSession, dayStatus } from '../domain/status'
 import type { Challenge, PlanDay } from '../domain/types'
@@ -10,6 +10,9 @@ import { installPrompt, isIOS, isStandalone } from '../state/install'
 import { Calendar } from '../ui/Calendar'
 import { ShareIcon } from '../ui/icons'
 import { Issues } from '../ui/Issues'
+import { SpeciesPicker } from './Wardrobe'
+import { Field } from '../ui/bits'
+import type { CharacterData } from '../domain/rewards'
 import { RestoreButton } from './Backup'
 import { ChallengeForm, newDraft } from './ChallengeForm'
 
@@ -41,16 +44,18 @@ function Install({ onNext }: { onNext: () => void }) {
 }
 
 export function Onboarding() {
-  const { today, settings } = useApp()
+  const { today, settings, character } = useApp()
   const nav = useNavigate()
-  const [step, setStep] = useState<'install' | 'create' | 'plan'>(isStandalone() ? 'create' : 'install')
+  const [step, setStep] = useState<'install' | 'create' | 'character' | 'plan'>(isStandalone() ? 'create' : 'install')
   const [draft, setDraft] = useState(() => newDraft(settings.units))
   const [made, setMade] = useState<{ challenge: Challenge; days: PlanDay[] }>()
+  const [me, setMe] = useState<CharacterData>(character)
   const go = (s: typeof step) => { setStep(s); window.scrollTo(0, 0) }
 
   const finish = async () => {
     if (!made) return
     await patchSettings({ units: draft.units })
+    await setKV('character', { ...me, name: me.name.trim() })
     await createChallenge(made.challenge, made.days)
     void askPersistence()
     nav('/hoy', { replace: true })
@@ -59,9 +64,17 @@ export function Onboarding() {
   if (step === 'install') return <Install onNext={() => go('create')} />
   if (step === 'create') return (<>
     <h1 className="mb-3 text-4xl">{t.create.title}</h1>
-    <ChallengeForm draft={draft} onChange={setDraft} onDone={(c) => { setMade({ challenge: c, days: generatePlan(c) }); go('plan') }} />
+    <ChallengeForm draft={draft} onChange={setDraft} onDone={(c) => { setMade({ challenge: c, days: generatePlan(c) }); go('character') }} />
     <div className="mt-8 grid gap-2"><p className="text-center text-sm text-muted">{t.create.haveBackup}</p><RestoreButton /></div>
   </>)
+  if (step === 'character') return (
+    <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); go('plan') }}>
+      <div><h1 className="text-4xl">{t.character.title}</h1><p className="mt-2 text-muted">{t.character.intro}</p></div>
+      <SpeciesPicker value={me} onChange={setMe} />
+      <Field label={t.character.name}><input className="field" maxLength={20} placeholder={t.character.namePlaceholder} value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} /></Field>
+      <button className="btn btn-main">{t.character.pick}</button>
+    </form>
+  )
   if (!made) return null
   const avg = averageSession(made.days)
   const rests = made.days.filter((d) => d.kind === 'rest').length

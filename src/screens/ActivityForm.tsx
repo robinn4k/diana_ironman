@@ -34,7 +34,7 @@ export function ActivityForm() {
 }
 
 function Form({ old }: { old?: Activity }) {
-  const { challenge, days, acts, today, settings } = useChallenge()
+  const { game, challenge, days, acts, today, settings } = useChallenge()
   const { units } = settings
   const nav = useNavigate()
   const [params] = useSearchParams()
@@ -112,7 +112,7 @@ function Form({ old }: { old?: Activity }) {
       source: old?.source ?? 'manual', createdAt: old?.createdAt ?? now(), updatedAt: now(),
     }
     await saveActivity(a)
-    toast(t.activity.saved)
+    if (!game) toast(t.activity.saved)
     nav(old ? '/progreso' : '/hoy', { replace: true, state: { recover: date === today && needsRecovery(a) } })
   }
   const remove = async () => {

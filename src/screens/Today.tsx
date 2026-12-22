@@ -9,6 +9,7 @@ import { t } from '../i18n/es'
 import { cap, longDate } from '../i18n/format'
 import { useChallenge } from '../state/app'
 import { Bar, KindBadge, KindIcon, Title } from '../ui/bits'
+import { Character } from '../ui/Character'
 import { GameStrip, Missions } from '../ui/game'
 import { Recovery } from '../ui/Recovery'
 import { PlusIcon, WarnIcon } from '../ui/icons'
@@ -19,7 +20,7 @@ export function Today() {
   const nav = useNavigate()
   const recover = (useLocation().state as { recover?: boolean } | null)?.recover
   const [stop, setStop] = useState(false)
-  const { challenge, days, activities, acts, today, settings: { units }, status, backups, game } = useChallenge()
+  const { challenge, days, activities, acts, today, settings: { units }, status, backups, game, who, celebration } = useChallenge()
   const day = days.find((d) => d.date === today)
   const next = days.find((d) => d.date === addDays(today, 1))
   const s = day && status(day)
@@ -37,15 +38,16 @@ export function Today() {
     <div className="grid gap-4">
       <Title>{cap(longDate(today))}</Title>
       {game && <GameStrip game={game} />}
-      {finished ? <p className="card num text-center text-3xl">{t.today.finished}</p> : (
+      {finished ? <section className="card grid justify-items-center gap-3"><p className="num text-center text-3xl">{t.today.finished}</p>{game && <><Character who={who} pose="cheer" className="h-36" /><Link to="/tarjeta" className="btn w-full">{t.card.make}</Link></>}</section> : (
         <section className="card">
           {day && s ? <>
             <div className="flex items-center gap-4">
-              <KindBadge kind={day.kind} size={72} />
-              <div>
+              <KindBadge kind={day.kind} size={56} />
+              <div className="min-w-0 flex-1">
                 <p className="font-bold">{day.kind === 'rest' ? t.status[s] : `${t.kind[day.kind]} · ${t.status[s]}`}</p>
-                {day.kind !== 'rest' && day.meters > 0 && <p className="num mt-1 text-5xl">{formatDistance(day.meters, units, day.kind)}</p>}
+                {day.kind !== 'rest' && day.meters > 0 && <p className="num mt-1 text-4xl">{formatDistance(day.meters, units, day.kind)}</p>}
               </div>
+              {game && <Character who={who} pose={s === 'rest' || s === 'free' ? 'sleep' : s === 'done' ? 'cheer' : 'stand'} className="-my-1 h-28 shrink-0" />}
             </div>
             {body && <p className="mt-3">{body}</p>}
             {mine.map((a) => <Link key={a.id} to={`/actividad/${a.id}`} className="mt-2 flex min-h-12 items-center gap-2 rounded-xl bg-sunk px-3 font-bold">
@@ -64,7 +66,7 @@ export function Today() {
       {next && !finished && <p className="flex items-center justify-center gap-2 font-semibold text-muted">{t.today.tomorrow}: <KindIcon kind={next.kind} size={20} />{t.kind[next.kind]}{next.meters > 0 && next.kind !== 'rest' ? `, ${formatDistance(next.meters, units, next.kind)}` : ''}</p>}
       {issues.length > 0 && <Link to="/plan" className="card flex items-center gap-3 border-2 border-bike font-bold"><WarnIcon className="shrink-0 text-bike" />
         {issues.every((i) => i.type === 'unassigned') ? t.issues.overTitle : t.issues.title}</Link>}
-      {recover && <Recovery from="activity" onClose={() => nav('/hoy', { replace: true, state: null })} />}
+      {recover && !celebration && <Recovery from="activity" onClose={() => nav('/hoy', { replace: true, state: null })} />}
       {stop && <Recovery from="today" onClose={() => setStop(false)} />}
       {since >= BACKUP_EVERY && (
         <section className="card">
