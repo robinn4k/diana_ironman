@@ -9,6 +9,7 @@ import { today as clockToday } from './clock'
 export interface AppData {
   today: ISODate
   settings: Settings
+  backups: ISODate[]
   challenge: Challenge | undefined
   days: PlanDay[]
   activities: Activity[]
@@ -56,6 +57,7 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
     return {
       today, challenge: raw.challenge, days: raw.days, activities: raw.activities, acts,
       settings: { ...DEFAULT_SETTINGS, ...(raw.kv.settings as Partial<Settings>) },
+      backups: (raw.kv.backups as ISODate[] | undefined) ?? [],
       status: (d) => dayStatus(d, acts.get(d.date) ?? [], today, avg),
     }
   }, [raw, today])

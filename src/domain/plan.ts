@@ -312,3 +312,15 @@ export function propose(c: Challenge, days: PlanDay[], activities: Activity[], t
   }
   return out.filter((p) => !findIssues(p.challenge, p.days, activities, today).some((i) => i.type !== 'noRest'))
 }
+
+/** Rehace los días pendientes tras editar el reto (objetivos, nivel o duración). Lo pasado no se toca. */
+export function replan(c: Challenge, days: PlanDay[], activities: Activity[], today: ISODate): PlanDay[] {
+  const kept = days.filter((d) => !isPending(d, activities, today))
+  const known = new Map(days.map((d) => [d.date, d]))
+  const dates = dateRange(c.startDate, c.days).filter((d) => d >= today && !kept.some((k) => k.date === d))
+  const rests = new Set(dates.filter((d) => (known.has(d) ? known.get(d)!.kind === 'rest' : c.restWeekdays.includes(weekday(d)))))
+  const last = kept.at(-1)
+  const built = buildDays(c.id, dates, rests, remainingOf(c.goals, activities), last && { date: last.date, kind: last.kind })
+    .map((d) => (known.get(d.date)?.wellbeing && d.kind === 'rest' ? { ...d, wellbeing: true } : d))
+  return [...kept, ...built].sort((a, b) => (a.date < b.date ? -1 : 1))
+}

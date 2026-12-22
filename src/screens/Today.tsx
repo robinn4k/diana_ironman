@@ -1,27 +1,67 @@
+import { Link } from 'react-router-dom'
 import { addDays, diffDays } from '../domain/dates'
+import { findIssues } from '../domain/plan'
+import { fractions, overall } from '../domain/stats'
+import { DISCIPLINES } from '../domain/types'
 import { formatDistance } from '../domain/units'
 import { t } from '../i18n/es'
 import { cap, longDate } from '../i18n/format'
 import { useChallenge } from '../state/app'
-import { KindBadge, Title } from '../ui/bits'
+import { Bar, KindBadge, KindIcon, Title } from '../ui/bits'
+import { PlusIcon, WarnIcon } from '../ui/icons'
+
+const BACKUP_EVERY = 7
 
 export function Today() {
-  const { challenge, days, today, settings, status } = useChallenge()
+  const { challenge, days, activities, acts, today, settings: { units }, status, backups } = useChallenge()
   const day = days.find((d) => d.date === today)
+  const next = days.find((d) => d.date === addDays(today, 1))
+  const s = day && status(day)
+  const mine = acts.get(today) ?? []
   const left = diffDays(today, addDays(challenge.startDate, challenge.days))
+  const f = fractions(challenge.goals, activities)
+  const finished = overall(f) >= 1
+  const issues = findIssues(challenge, days, activities, today)
+  const last = backups.at(-1)
+  const since = activities.length ? diffDays(last ?? activities[0].date, today) : 0
+  const body = s === 'rest' ? t.today.restBody : s === 'restUsed' ? t.today.restUsed : s === 'done' ? t.today.doneBody
+    : s === 'partial' ? t.today.partialBody : s === 'free' ? t.today.freeBody : ''
+
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-4">
       <Title>{cap(longDate(today))}</Title>
-      <section className="card flex items-center gap-4">
-        {day ? <>
-          <KindBadge kind={day.kind} size={64} />
-          <div>
-            <p className="font-bold">{day.kind === 'rest' ? t.status[status(day)] : `${t.kind[day.kind]} · ${t.status[status(day)]}`}</p>
-            {day.kind !== 'rest' && <p className="num mt-1 text-4xl">{formatDistance(day.meters, settings.units, day.kind)}</p>}
-          </div>
-        </> : <p>{today < challenge.startDate ? t.today.startsIn(diffDays(today, challenge.startDate)) : t.today.noPlan}</p>}
+      {finished ? <p className="card num text-center text-3xl">{t.today.finished}</p> : (
+        <section className="card">
+          {day && s ? <>
+            <div className="flex items-center gap-4">
+              <KindBadge kind={day.kind} size={72} />
+              <div>
+                <p className="font-bold">{day.kind === 'rest' ? t.status[s] : `${t.kind[day.kind]} · ${t.status[s]}`}</p>
+                {day.kind !== 'rest' && day.meters > 0 && <p className="num mt-1 text-5xl">{formatDistance(day.meters, units, day.kind)}</p>}
+              </div>
+            </div>
+            {body && <p className="mt-3">{body}</p>}
+            {mine.map((a) => <Link key={a.id} to={`/actividad/${a.id}`} className="mt-2 flex min-h-12 items-center gap-2 rounded-xl bg-sunk px-3 font-bold">
+              <KindIcon kind={a.discipline} />{t.plan.done}: {formatDistance(a.meters, units, a.discipline)}</Link>)}
+          </> : <p>{today < challenge.startDate ? t.today.startsIn(diffDays(today, challenge.startDate)) : t.today.noPlan}</p>}
+        </section>
+      )}
+      {today >= challenge.startDate && <Link to="/actividad" className="btn btn-main"><PlusIcon />{t.today.add}</Link>}
+      <section className="card grid gap-2">
+        <div className="mb-1 flex items-baseline justify-between"><p><span className="num text-3xl">{Math.floor(overall(f) * 100 + 1e-9)}%</span> {t.today.totalDone}</p>
+          <p className="font-bold">{left > 0 ? t.today.left(left) : t.today.over}</p></div>
+        {DISCIPLINES.map((d) => <div key={d} className="flex items-center gap-3"><KindIcon kind={d} /><div className="flex-1"><Bar value={f[d]} kind={d} label={t.kind[d]} /></div></div>)}
       </section>
-      <p className="text-center font-bold">{left > 0 ? t.today.left(left) : t.today.over}</p>
+      {next && !finished && <p className="flex items-center justify-center gap-2 font-semibold text-muted">{t.today.tomorrow}: <KindIcon kind={next.kind} size={20} />{t.kind[next.kind]}{next.meters > 0 && next.kind !== 'rest' ? `, ${formatDistance(next.meters, units, next.kind)}` : ''}</p>}
+      {issues.length > 0 && <Link to="/plan" className="card flex items-center gap-3 border-2 border-bike font-bold"><WarnIcon className="shrink-0 text-bike" />
+        {issues.every((i) => i.type === 'unassigned') ? t.issues.overTitle : t.issues.title}</Link>}
+      {since >= BACKUP_EVERY && (
+        <section className="card">
+          <h2 className="text-xl">{t.today.backupTitle}</h2>
+          <p className="mb-3 mt-1 text-sm">{last ? t.today.backupOld(since) : t.today.backupNever}</p>
+          <Link to="/perfil" className="btn w-full">{t.today.backupGo}</Link>
+        </section>
+      )}
     </div>
   )
 }

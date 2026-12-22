@@ -10,6 +10,7 @@ import { installPrompt, isIOS, isStandalone } from '../state/install'
 import { Calendar } from '../ui/Calendar'
 import { ShareIcon } from '../ui/icons'
 import { Issues } from '../ui/Issues'
+import { RestoreButton } from './Backup'
 import { ChallengeForm, newDraft } from './ChallengeForm'
 
 function Install({ onNext }: { onNext: () => void }) {
@@ -59,6 +60,7 @@ export function Onboarding() {
   if (step === 'create') return (<>
     <h1 className="mb-3 text-4xl">{t.create.title}</h1>
     <ChallengeForm draft={draft} onChange={setDraft} onDone={(c) => { setMade({ challenge: c, days: generatePlan(c) }); go('plan') }} />
+    <div className="mt-8 grid gap-2"><p className="text-center text-sm text-muted">{t.create.haveBackup}</p><RestoreButton /></div>
   </>)
   if (!made) return null
   const avg = averageSession(made.days)

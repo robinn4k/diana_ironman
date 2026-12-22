@@ -1,17 +1,24 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { t } from './i18n/es'
+import { ActivityForm } from './screens/ActivityForm'
 import { Onboarding } from './screens/Onboarding'
 import { Plan } from './screens/Plan'
+import { Profile } from './screens/Profile'
+import { Progress } from './screens/Progress'
 import { Today } from './screens/Today'
 import { AppProvider, useApp } from './state/app'
 import { Title } from './ui/bits'
 import { TabBar } from './ui/TabBar'
+import { Toasts } from './ui/toast'
 import { UpdateToast } from './ui/UpdateToast'
 
 const Shell = ({ children }: { children: React.ReactNode }) => <main className="safe-top safe-x mx-auto max-w-lg pb-32">{children}</main>
 
 function Screens() {
   const { challenge } = useApp()
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   if (!challenge) return <Shell><Onboarding /></Shell>
   return (<>
     <Shell>
@@ -19,8 +26,10 @@ function Screens() {
         <Route path="/hoy" element={<Today />} />
         <Route path="/aventura" element={<Title>{t.nav.adventure}</Title>} />
         <Route path="/plan" element={<Plan />} />
-        <Route path="/progreso" element={<Title>{t.nav.progress}</Title>} />
-        <Route path="/perfil" element={<Title>{t.nav.profile}</Title>} />
+        <Route path="/progreso" element={<Progress />} />
+        <Route path="/perfil" element={<Profile />} />
+        <Route path="/actividad" element={<ActivityForm />} />
+        <Route path="/actividad/:id" element={<ActivityForm />} />
         <Route path="*" element={<Navigate to="/hoy" replace />} />
       </Routes>
     </Shell>
@@ -31,6 +40,7 @@ function Screens() {
 export function App() {
   return (<>
     <UpdateToast />
+    <Toasts />
     <AppProvider fallback={<p className="grid min-h-dvh place-items-center font-bold">{t.app.loading}</p>}><Screens /></AppProvider>
   </>)
 }

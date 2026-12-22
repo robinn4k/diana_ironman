@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { applyPlan } from '../db/repo'
 import { addDays } from '../domain/dates'
 import { findIssues, isPending, redistribute, setKind, swapDays } from '../domain/plan'
@@ -67,6 +68,7 @@ export function Plan() {
               {mine.map((a) => <p key={a.id} className="mt-1 flex items-center gap-1.5 text-sm font-semibold"><KindIcon kind={a.discipline} size={18} />{t.plan.done}: {formatDistance(a.meters, units, a.discipline)}</p>)}
             </div>
           </div>
+          {day.date <= today && <Link className="btn btn-main mb-4 w-full" to={`/actividad?date=${day.date}`}>{t.today.add}</Link>}
           {pending(day) ? (
             <div className="grid gap-3">
               <button className="btn" onClick={() => { setMoving(day.date); setOpen(undefined) }}>{t.plan.move}</button>

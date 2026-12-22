@@ -68,6 +68,12 @@
   :focus-visible { outline: 3px solid var(--swim); outline-offset: 2px; }
   /* Menos de 16 px hace que iOS amplíe la página al enfocar un campo. */
   input, select, textarea { font-size: 16px; }
+  /* iOS da a las fechas un ancho propio que se sale de su columna. */
+  input[type='date'] { appearance: none; -webkit-appearance: none; min-width: 0; text-align: left; }
+  summary { cursor: pointer; justify-content: space-between; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font: 400 1.5rem/1 var(--font-display); }
+  details[open] > summary::after { content: '–'; }
 }
 
 @layer components {

@@ -1,7 +1,8 @@
-import type { ISODate } from '../domain/dates'
+import { toISO, type ISODate } from '../domain/dates'
+import { makeBackup, type BackupData, type BackupFile } from '../domain/backup'
 import { redistribute } from '../domain/plan'
 import type { Units } from '../domain/units'
-import type { Challenge, PlanDay } from '../domain/types'
+import type { Activity, Challenge, PlanDay } from '../domain/types'
 import { isDev, today as clockToday } from '../state/clock'
 import { LazyDB } from './db'
 
@@ -48,6 +49,8 @@ export async function createChallenge(c: Challenge, days: PlanDay[]): Promise<vo
 export async function applyPlan(c: Challenge, days: PlanDay[]): Promise<void> {
   await db.transaction('rw', db.challenges, db.planDays, db.activities, async () => {
     await db.challenges.put(c)
+    const keep = new Set(days.map((d) => d.date))
+    await db.planDays.where('challengeId').equals(c.id).filter((d) => !keep.has(d.date)).delete()
     await db.planDays.bulkPut(days)
     await syncPlan()
   })
@@ -55,4 +58,50 @@ export async function applyPlan(c: Challenge, days: PlanDay[]): Promise<void> {
 
 export async function askPersistence(): Promise<boolean> {
   try { return (await navigator.storage?.persist?.()) ?? false } catch { return false }
+}
+
+// ---------- Actividades: el cambio y el reparto van en la misma transacción ----------
+
+const activityTx = <T>(fn: () => Promise<T>) =>
+  db.transaction('rw', db.challenges, db.planDays, db.activities, async () => {
+    const out = await fn()
+    await syncPlan()
+    return out
+  })
+export const saveActivity = (a: Activity) => activityTx(async () => { await db.activities.put(a) })
+export const deleteActivity = (id: string) => activityTx(() => db.activities.delete(id))
+
+export const archiveChallenge = (id: string) => db.challenges.update(id, { status: 'archived' })
+
+// ---------- Copias de seguridad ----------
+
+const allTables = () => [db.challenges, db.planDays, db.activities, db.kv]
+
+export async function exportBackup(): Promise<string> {
+  const data = await db.transaction('r', allTables(), async (): Promise<BackupData> => ({
+    challenges: await db.challenges.toArray(), planDays: await db.planDays.toArray(),
+    activities: await db.activities.toArray(), kv: await db.kv.toArray(),
+  }))
+  return makeBackup(data, new Date())
+}
+
+/** Días en los que se guardó una copia. */
+export async function logBackup(date: ISODate): Promise<void> {
+  await db.transaction('rw', db.kv, async () => {
+    const old = ((await db.kv.get('backups'))?.value as ISODate[] | undefined) ?? []
+    await setKV('backups', [...new Set([...old, date])].sort())
+  })
+}
+
+/** Reemplaza todo en una sola transacción: si algo falla, los datos anteriores siguen intactos. */
+export async function restoreBackup(file: BackupFile): Promise<void> {
+  await db.transaction('rw', allTables(), async () => {
+    for (const table of allTables()) await table.clear()
+    await db.challenges.bulkAdd(file.data.challenges)
+    await db.planDays.bulkAdd(file.data.planDays)
+    await db.activities.bulkAdd(file.data.activities)
+    await db.kv.bulkAdd(file.data.kv)
+    await logBackup(toISO(new Date(file.exportedAt)))
+    await syncPlan()
+  })
 }
