@@ -1,14 +1,16 @@
 import { isISODate } from './dates'
 import type { MissionId } from './game'
+import type { Route } from './gps'
 import { DISCIPLINES, LEVELS, type Activity, type Challenge, type PlanDay } from './types'
 
 /** Versión de los datos: la misma que usa Dexie. Al subirla, añade un paso en MIGRATIONS. */
-export const SCHEMA = 2
+export const SCHEMA = 3
 
 export interface BackupData {
   challenges: Challenge[]
   planDays: PlanDay[]
   activities: Activity[]
+  routes: Route[]
   kv: { key: string; value: unknown }[]
 }
 export interface BackupFile { app: 'lazy-iron'; schema: number; exportedAt: string; data: BackupData }
@@ -17,6 +19,7 @@ type Raw = Record<string, unknown[]>
 /** Paso N: transforma datos de la versión N en datos de la N+1. */
 export const MIGRATIONS: Record<number, (data: Raw) => Raw> = {
   1: (d) => ({ ...d, challenges: d.challenges.map((c) => addGameFields(c as object)) }),
+  2: (d) => ({ ...d, routes: [] }),
 }
 /** v2: misiones y premios viven en el reto. */
 export const addGameFields = <T extends object>(c: T) => ({ missions: [], prizes: {}, ...c })
@@ -53,15 +56,21 @@ const isActivity = (v: unknown) => isObj(v) && str(v.id) && str(v.challengeId) &
   opt(v.pain, (x) => int(x, 0, 3)) && opt(v.notes, (x) => typeof x === 'string') &&
   opt(v.pool, (x) => isObj(x) && int(x.laps, 1, 1e5) && num(x.length, 1, 1000)) &&
   (v.source === 'manual' || v.source === 'gps') && num(v.createdAt, 0, 1e15) && num(v.updatedAt, 0, 1e15)
+const isPoint = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0], -90, 90) && num(v[1], -180, 180)
+const isRoute = (v: unknown) => isObj(v) && str(v.activityId) &&
+  Array.isArray(v.segments) && v.segments.every((s) => Array.isArray(s) && s.length > 1 && s.every(isPoint)) &&
+  Array.isArray(v.gaps) && v.gaps.every((g) => isObj(g) && isPoint(g.from) && isPoint(g.to) && num(g.seconds, 0, 1e7))
 const isKV = (v: unknown) => isObj(v) && str(v.key) && 'value' in v
 
 const unique = (xs: unknown[], key: (x: never) => string) => new Set(xs.map((x) => key(x as never))).size === xs.length
 
 function isData(d: Raw): boolean {
   const all = (k: string, f: (v: unknown) => boolean) => Array.isArray(d[k]) && d[k].every(f)
-  if (!all('challenges', isChallenge) || !all('planDays', isPlanDay) || !all('activities', isActivity) || !all('kv', isKV)) return false
+  if (!all('challenges', isChallenge) || !all('planDays', isPlanDay) || !all('activities', isActivity) || !all('routes', isRoute) || !all('kv', isKV)) return false
   const ids = new Set((d.challenges as Challenge[]).map((c) => c.id))
-  return unique(d.challenges, (c: Challenge) => c.id) && unique(d.activities, (a: Activity) => a.id) &&
+  const acts = new Set((d.activities as Activity[]).map((a) => a.id))
+  return unique(d.routes, (r: Route) => r.activityId) && (d.routes as Route[]).every((r) => acts.has(r.activityId)) &&
+    unique(d.challenges, (c: Challenge) => c.id) && unique(d.activities, (a: Activity) => a.id) &&
     unique(d.planDays, (p: PlanDay) => `${p.challengeId}|${p.date}`) && unique(d.kv, (k: { key: string }) => k.key) &&
     (d.challenges as Challenge[]).filter((c) => c.status === 'active').length <= 1 &&
     [...(d.planDays as PlanDay[]), ...(d.activities as Activity[])].every((x) => ids.has(x.challengeId))

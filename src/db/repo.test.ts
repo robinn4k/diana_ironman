@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseBackup } from '../domain/backup'
 import { generatePlan } from '../domain/plan'
 import { act, challenge } from '../domain/testkit'
-import { createChallenge, db, deleteActivity, exportBackup, patchSettings, restoreBackup, saveActivity } from './repo'
+import { createChallenge, db, deleteActivity, exportBackup, patchSettings, restoreBackup, saveActivity, saveRecording } from './repo'
 
 vi.mock('../state/clock', () => ({ isDev: () => false, today: () => '2026-06-02' }))
 const c = challenge()
@@ -22,6 +22,24 @@ describe('base de datos', () => {
     await deleteActivity('x')
     expect(await db.planDays.toArray()).toEqual(before)
   })
+  it('una actividad GPS lleva su ruta: se copia, se restaura, se borra y se deshace', async () => {
+    const a = act('2026-06-02', 'run', 5000, { id: 'g', source: 'gps' })
+    const route = { activityId: 'g', segments: [[[40, -3], [40.1, -3]] as [number, number][]], gaps: [] }
+    await db.recording.put({ id: 'current', discipline: 'run', date: '2026-06-02', legs: [{ from: 0, to: 9 }], beat: 9 })
+    await db.points.add({ t: 1, lat: 40, lon: -3, acc: 5, leg: 0 })
+    await saveRecording(a, route)
+    expect([await db.recording.count(), await db.points.count(), await db.routes.count()]).toEqual([0, 0, 1])
+    const r = parseBackup(await exportBackup())
+    if (!r.ok) throw new Error(r.error)
+    const gone = await deleteActivity('g')
+    expect(gone).toEqual(route)
+    expect(await db.routes.count()).toBe(0)
+    await saveActivity(a, gone)
+    expect(await db.routes.get('g')).toEqual(route)
+    await deleteActivity('g')
+    await restoreBackup(r.file)
+    expect(await db.routes.toArray()).toEqual([route])
+  })
   it('restaurar deja exactamente los datos de la copia', async () => {
     await saveActivity(act('2026-06-02', 'run', 5000))
     await patchSettings({ units: 'mi' })
@@ -38,7 +56,7 @@ describe('base de datos', () => {
     const a = act('2026-06-02', 'run', 5000)
     await saveActivity(a)
     const bad = { app: 'lazy-iron' as const, schema: 1, exportedAt: '2026-06-02T00:00:00Z',
-      data: { challenges: [c], planDays: plan, activities: [a, a], kv: [] } }
+      data: { challenges: [c], planDays: plan, activities: [a, a], routes: [], kv: [] } }
     await expect(restoreBackup(bad)).rejects.toThrow()
     expect(await db.activities.count()).toBe(1)
   })

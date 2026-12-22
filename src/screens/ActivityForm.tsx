@@ -1,13 +1,17 @@
-import { useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Suspense, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { deleteActivity, saveActivity } from '../db/repo'
+import { db, deleteActivity, saveActivity, saveRecording } from '../db/repo'
 import { isISODate, type ISODate } from '../domain/dates'
 import { needsRecovery } from '../domain/game'
+import { toRoute } from '../domain/gps'
 import { DISCIPLINES, type Activity, type Discipline } from '../domain/types'
-import { checkPlausible, formatDistance, formatPace, fromMeters, inputNumber, parseDecimal, toMeters, type Units } from '../domain/units'
+import { checkPlausible, formatDistance, formatDuration, formatPace, fromMeters, inputNumber, parseDecimal, toMeters, type Units } from '../domain/units'
 import { t } from '../i18n/es'
 import { newId, now } from '../state/clock'
 import { useChallenge } from '../state/app'
+import { elapsed, forget, useRecorder, type Recording } from '../state/recorder'
+import { RouteMap } from './Record'
 import { Choice, Field, Group, KindIcon, Title } from '../ui/bits'
 import { WarnIcon } from '../ui/icons'
 import { toast } from '../ui/toast'
@@ -26,14 +30,22 @@ function timeOf(h: string, m: string, s: string): number | null {
 
 export function ActivityForm() {
   const { id } = useParams()
+  const { rec } = useRecorder()
+  const wantsGps = useSearchParams()[0].get('gps') === '1'
   const { activities, challenge, today } = useChallenge()
   const old = activities.find((a) => a.id === id)
   if (id && !old) return <Navigate to="/progreso" replace />
+  if (wantsGps && !rec) return <Navigate to="/hoy" replace />
   if (today < challenge.startDate) return <><Title back="/hoy">{t.activity.newTitle}</Title><p>{t.activity.notYet}</p></>
-  return <Form key={id ?? 'new'} old={old} />
+  return <Form key={id ?? (wantsGps ? 'gps' : 'new')} old={old} gps={wantsGps && rec ? rec : undefined} />
 }
 
-function Form({ old }: { old?: Activity }) {
+function Form({ old, gps }: { old?: Activity; gps?: Recording }) {
+  const { track } = useRecorder()
+  const saved = useLiveQuery(async () => (old ? await db.routes.get(old.id) : undefined), [old?.id])
+  const route = gps ? track : saved
+  // Con el GPS pausado, el tiempo ya no cambia.
+  const gpsSeconds = gps ? Math.round(elapsed(gps) / 1000) : 0
   const { game, challenge, days, acts, today, settings } = useChallenge()
   const { units } = settings
   const nav = useNavigate()
@@ -43,22 +55,23 @@ function Form({ old }: { old?: Activity }) {
     const d = days.find((x) => x.date === date)
     return d && d.kind !== 'rest' && !acts.get(date)?.length ? { discipline: d.kind, meters: d.meters } : undefined
   }
-  const startDate = old?.date ?? (asked && isISODate(asked) && asked >= challenge.startDate && asked <= today ? asked : today)
-  const first = old ?? plannedFor(startDate)
+  const startDate = old?.date ?? gps?.date ?? (asked && isISODate(asked) && asked >= challenge.startDate && asked <= today ? asked : today)
+  const first = old ?? (gps && { discipline: gps.discipline, meters: Math.round(track.meters) }) ?? plannedFor(startDate)
 
   const [date, setDate] = useState(startDate)
   const [discipline, setDiscipline] = useState<Discipline>(first?.discipline ?? 'run')
   // Se conservan los metros exactos mientras no se toque el texto.
   const [dist, setDist] = useState({ text: show(first?.discipline ?? 'run', first?.meters ?? 0, units), meters: first?.meters ?? 0 })
-  const [touched, setTouched] = useState(!!old)
+  const [touched, setTouched] = useState(!!old || !!gps)
   const [byLaps, setByLaps] = useState(!!old?.pool)
   const [laps, setLaps] = useState(old?.pool ? String(old.pool.laps) : '')
   const [pool, setPool] = useState<number>(old?.pool?.length ?? 25)
   const [custom, setCustom] = useState(!!old?.pool && !POOLS.includes(old.pool.length))
   const [customText, setCustomText] = useState(old?.pool ? inputNumber(old.pool.length) : '')
-  const [h, setH] = useState(old && old.seconds >= 3600 ? String(Math.floor(old.seconds / 3600)) : '')
-  const [m, setM] = useState(old ? String(Math.floor((old.seconds % 3600) / 60)) : '')
-  const [s, setS] = useState(old ? String(old.seconds % 60) : '')
+  const initial = old?.seconds ?? gpsSeconds
+  const [h, setH] = useState(initial >= 3600 ? String(Math.floor(initial / 3600)) : '')
+  const [m, setM] = useState(initial ? String(Math.floor((initial % 3600) / 60)) : '')
+  const [s, setS] = useState(initial ? String(initial % 60) : '')
   const [effort, setEffort] = useState(old?.effort)
   const [pain, setPain] = useState(old?.pain)
   const [sleep, setSleep] = useState(old?.sleepHours !== undefined ? inputNumber(old.sleepHours) : '')
@@ -67,6 +80,7 @@ function Form({ old }: { old?: Activity }) {
   const [accepted, setAccepted] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const isGps = !!gps || old?.source === 'gps'
   const usingLaps = discipline === 'swim' && byLaps
   const poolLen = custom ? parseDecimal(customText) ?? 0 : pool
   const lapN = int(laps) || 0
@@ -109,17 +123,18 @@ function Form({ old }: { old?: Activity }) {
       ...(effort ? { effort } : {}), ...(pain !== undefined ? { pain } : {}),
       ...(typeof sleepN === 'number' ? { sleepHours: sleepN } : {}), ...(notes.trim() ? { notes: notes.trim() } : {}),
       ...(usingLaps ? { pool: { laps: lapN, length: poolLen } } : {}),
-      source: old?.source ?? 'manual', createdAt: old?.createdAt ?? now(), updatedAt: now(),
+      source: old?.source ?? (gps ? 'gps' : 'manual'), createdAt: old?.createdAt ?? now(), updatedAt: now(),
     }
-    await saveActivity(a)
+    if (gps) { await saveRecording(a, toRoute(a.id, track)); forget() }
+    else await saveActivity(a)
     if (!game) toast(t.activity.saved)
     nav(old ? '/progreso' : '/hoy', { replace: true, state: { recover: date === today && needsRecovery(a) } })
   }
   const remove = async () => {
     if (!old) return
-    await deleteActivity(old.id)
+    const gone = await deleteActivity(old.id)
     nav('/progreso', { replace: true })
-    toast(t.activity.deleted, { label: t.activity.undo, run: () => void saveActivity(old) })
+    toast(t.activity.deleted, { label: t.activity.undo, run: () => void saveActivity(old, gone) })
   }
   const timeField = (label: string, unit: string, v: string, set: (v: string) => void) => (
     <label className="flex flex-1 items-center gap-1.5">
@@ -131,9 +146,12 @@ function Form({ old }: { old?: Activity }) {
 
   return (
     <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); void submit() }}>
-      <Title back={old ? '/progreso' : '/hoy'}>{old ? t.activity.editTitle : t.activity.newTitle}</Title>
-      <div role="radiogroup" aria-label={t.activity.discipline} className="grid grid-cols-3 gap-2">
-        {DISCIPLINES.map((d) => (
+      <Title back={old ? '/progreso' : gps ? '/gps' : '/hoy'}>{old ? t.activity.editTitle : gps ? t.gps.review : t.activity.newTitle}</Title>
+      {route && route.segments.length > 0 && <Suspense fallback={<div className="h-72 rounded-3xl bg-sunk" />}><RouteMap segments={route.segments} gaps={route.gaps} /></Suspense>}
+      {gps && <p className="-mt-2 text-sm text-muted">{t.gps.fix}</p>}
+      {route && route.gaps.length > 0 && <p className="card flex gap-3 text-sm font-semibold"><WarnIcon className="shrink-0 text-bike" />{t.gps.gapsBody(route.gaps.length, formatDuration(route.gaps.reduce((x, g) => x + g.seconds, 0)))}</p>}
+      <div role="radiogroup" aria-label={t.activity.discipline} className={`grid gap-2 ${isGps ? 'grid-cols-2' : 'grid-cols-3'}`}>
+        {DISCIPLINES.filter((d) => !isGps || d !== 'swim').map((d) => (
           <button key={d} type="button" role="radio" aria-checked={d === discipline} onClick={() => pickDiscipline(d)}
             className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-3 bg-card font-bold ${d === discipline ? 'border-ink' : 'border-transparent text-muted'}`}>
             <KindIcon kind={d} size={30} />{t.kind[d]}

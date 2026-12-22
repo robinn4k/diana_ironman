@@ -24,3 +24,19 @@ it('de la v1 a la actual no se pierde nada', async () => {
   expect(await db.kv.get('settings')).toEqual({ key: 'settings', value: { units: 'mi' } })
   db.close()
 })
+
+it('de la v2 a la actual añade las rutas sin tocar lo demás', async () => {
+  const old = new Dexie('mig2')
+  const stores = { challenges: 'id, status', planDays: '[challengeId+date], challengeId', activities: 'id, challengeId, date', kv: 'key' }
+  old.version(1).stores(stores)
+  old.version(2).stores({})
+  const a = act('2026-06-02', 'run', 5000)
+  await old.table('challenges').add(challenge())
+  await old.table('activities').add(a)
+  old.close()
+  const db = new LazyDB('mig2')
+  expect(await db.challenges.toArray()).toEqual([challenge()])
+  expect(await db.activities.toArray()).toEqual([a])
+  expect([await db.routes.count(), await db.recording.count(), await db.points.count()]).toEqual([0, 0, 0])
+  db.close()
+})

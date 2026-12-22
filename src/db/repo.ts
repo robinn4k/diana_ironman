@@ -2,6 +2,7 @@ import { toISO, type ISODate } from '../domain/dates'
 import { makeBackup, type BackupData, type BackupFile } from '../domain/backup'
 import { fillMissions } from '../domain/game'
 import { redistribute } from '../domain/plan'
+import type { Route } from '../domain/gps'
 import type { Units } from '../domain/units'
 import type { Activity, Challenge, PlanDay } from '../domain/types'
 import { isDev, today as clockToday } from '../state/clock'
@@ -70,13 +71,29 @@ export async function askPersistence(): Promise<boolean> {
 // ---------- Actividades: el cambio y el reparto van en la misma transacción ----------
 
 const activityTx = <T>(fn: () => Promise<T>) =>
-  db.transaction('rw', db.challenges, db.planDays, db.activities, async () => {
+  db.transaction('rw', [db.challenges, db.planDays, db.activities, db.routes, db.recording, db.points], async () => {
     const out = await fn()
     await syncPlan()
     return out
   })
-export const saveActivity = (a: Activity) => activityTx(async () => { await db.activities.put(a) })
-export const deleteActivity = (id: string) => activityTx(() => db.activities.delete(id))
+export const saveActivity = (a: Activity, route?: Route) => activityTx(async () => {
+  await db.activities.put(a)
+  if (route) await db.routes.put(route)
+})
+/** Devuelve la ruta borrada, para poder deshacer. */
+export const deleteActivity = (id: string) => activityTx(async () => {
+  const route = await db.routes.get(id)
+  await db.activities.delete(id)
+  await db.routes.delete(id)
+  return route
+})
+/** La grabación solo se borra si la actividad queda guardada. */
+export const saveRecording = (a: Activity, route: Route) => activityTx(async () => {
+  await db.activities.put(a)
+  if (route.segments.length) await db.routes.put(route)
+  await db.recording.clear()
+  await db.points.clear()
+})
 
 export async function savePrize(id: string, place: string, text: string): Promise<void> {
   await db.challenges.where('id').equals(id).modify((c) => {
@@ -89,12 +106,12 @@ export const archiveChallenge = (id: string) => db.challenges.update(id, { statu
 
 // ---------- Copias de seguridad ----------
 
-const allTables = () => [db.challenges, db.planDays, db.activities, db.kv]
+const allTables = () => [db.challenges, db.planDays, db.activities, db.routes, db.kv]
 
 export async function exportBackup(): Promise<string> {
   const data = await db.transaction('r', allTables(), async (): Promise<BackupData> => ({
     challenges: await db.challenges.toArray(), planDays: await db.planDays.toArray(),
-    activities: await db.activities.toArray(), kv: await db.kv.toArray(),
+    activities: await db.activities.toArray(), routes: await db.routes.toArray(), kv: await db.kv.toArray(),
   }))
   return makeBackup(data, new Date())
 }
@@ -114,6 +131,7 @@ export async function restoreBackup(file: BackupFile): Promise<void> {
     await db.challenges.bulkAdd(file.data.challenges)
     await db.planDays.bulkAdd(file.data.planDays)
     await db.activities.bulkAdd(file.data.activities)
+    await db.routes.bulkAdd(file.data.routes)
     await db.kv.bulkAdd(file.data.kv)
     await logBackup(toISO(new Date(file.exportedAt)))
     await syncPlan()

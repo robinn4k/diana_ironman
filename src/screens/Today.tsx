@@ -8,16 +8,18 @@ import { formatDistance } from '../domain/units'
 import { t } from '../i18n/es'
 import { cap, longDate } from '../i18n/format'
 import { useChallenge } from '../state/app'
+import { useRecorder } from '../state/recorder'
 import { Bar, KindBadge, KindIcon, Title } from '../ui/bits'
 import { Character } from '../ui/Character'
 import { GameStrip, Missions } from '../ui/game'
 import { Recovery } from '../ui/Recovery'
-import { PlusIcon, WarnIcon } from '../ui/icons'
+import { PinIcon, PlusIcon, WarnIcon } from '../ui/icons'
 
 const BACKUP_EVERY = 7
 
 export function Today() {
   const nav = useNavigate()
+  const { rec, recording } = useRecorder()
   const recover = (useLocation().state as { recover?: boolean } | null)?.recover
   const [stop, setStop] = useState(false)
   const { challenge, days, activities, acts, today, settings: { units }, status, backups, game, who, celebration } = useChallenge()
@@ -56,6 +58,9 @@ export function Today() {
         </section>
       )}
       {today >= challenge.startDate && <Link to="/actividad" className="btn btn-main"><PlusIcon />{t.today.add}</Link>}
+      {today >= challenge.startDate && (rec
+        ? <Link to="/gps" className="card flex items-center gap-3 border-2 border-swim font-bold"><PinIcon className="shrink-0 text-swim" />{recording ? t.gps.goLive : t.gps.goPending}</Link>
+        : <Link to="/gps" className="btn"><PinIcon />{t.gps.open}</Link>)}
       {s === 'pending' && <button className="btn" onClick={() => setStop(true)}><KindIcon kind="rest" size={20} />{t.recovery.ask}</button>}
       {game?.weeks.filter((w) => w.current).map((w) => <Missions key={w.start} weeks={[w]} />)}
       <section className="card grid gap-2">

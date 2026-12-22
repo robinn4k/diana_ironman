@@ -5,7 +5,8 @@ import { act, challenge } from './testkit'
 
 const data = (): BackupData => ({
   challenges: [challenge()], planDays: generatePlan(challenge()),
-  activities: [act('2026-06-02', 'swim', 800, { pool: { laps: 32, length: 25 }, notes: 'bien' })], kv: [{ key: 'settings', value: { units: 'mi' } }],
+  activities: [act('2026-06-02', 'swim', 800, { pool: { laps: 32, length: 25 }, notes: 'bien', id: 'x' })],
+  routes: [{ activityId: 'x', segments: [[[40, -3], [40.1, -3.1]]], gaps: [{ from: [40, -3], to: [41, -3], seconds: 60 }] }], kv: [{ key: 'settings', value: { units: 'mi' } }],
 })
 const broken = (f: (d: any) => void) => { const d = data(); f(d); return parseBackup(makeBackup(d, new Date())) }
 
@@ -21,12 +22,18 @@ describe('copias', () => {
     expect(parseBackup(JSON.stringify({ app: 'lazy-iron', schema: SCHEMA + 1, data: {} }))).toEqual({ ok: false, error: 'newer' })
     expect(parseBackup(JSON.stringify({ app: 'lazy-iron', schema: 1, exportedAt: '2026-06-02', data: {} }))).toEqual({ ok: false, error: 'damaged' })
   })
+  it('acepta copias de la versión 2, sin rutas', () => {
+    const { routes: _r, ...d } = data()
+    const r = parseBackup(JSON.stringify({ app: 'lazy-iron', schema: 2, exportedAt: '2026-06-02T00:00:00Z', data: d }))
+    expect(r.ok && r.file.data.routes).toEqual([])
+  })
   it('acepta copias de la versión 1 y las actualiza', () => {
     const d: any = data()
+    delete d.routes
     for (const x of d.challenges) { delete x.missions; delete x.prizes }
     const r = parseBackup(JSON.stringify({ app: 'lazy-iron', schema: 1, exportedAt: '2026-06-02T00:00:00Z', data: d }))
     expect(r.ok && r.file.schema).toBe(SCHEMA)
-    expect(r.ok && r.file.data).toEqual(JSON.parse(JSON.stringify({ ...d, challenges: [{ ...d.challenges[0], missions: [], prizes: {} }] })))
+    expect(r.ok && r.file.data).toEqual(JSON.parse(JSON.stringify({ ...d, routes: [], challenges: [{ ...d.challenges[0], missions: [], prizes: {} }] })))
   })
   it('rechaza datos incoherentes', () => {
     for (const f of [
@@ -38,6 +45,9 @@ describe('copias', () => {
       (d: any) => { d.challenges[0].goals.run = 0 },
       (d: any) => { d.challenges.push({ ...d.challenges[0], id: 'c2' }) },
       (d: any) => { delete d.kv },
+      (d: any) => { d.routes[0].activityId = 'nadie' },
+      (d: any) => { d.routes[0].segments[0][0] = [400, 0] },
+      (d: any) => { d.routes.push(d.routes[0]) },
       (d: any) => { d.challenges[0].missions = [{ start: '2026-06-01', end: '2026-06-07', items: [{ id: 'volar', target: 1 }] }] },
     ]) expect(broken(f)).toEqual({ ok: false, error: 'damaged' })
   })

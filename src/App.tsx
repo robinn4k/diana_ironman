@@ -9,6 +9,7 @@ import { Onboarding } from './screens/Onboarding'
 import { Plan } from './screens/Plan'
 import { Profile } from './screens/Profile'
 import { Progress } from './screens/Progress'
+import { Record } from './screens/Record'
 import { Today } from './screens/Today'
 import { AppProvider, useApp } from './state/app'
 import { unlockSound } from './state/sound'
@@ -39,6 +40,7 @@ function Screens() {
         <Route path="/plan" element={<Plan />} />
         <Route path="/progreso" element={<Progress />} />
         <Route path="/perfil" element={<Profile />} />
+        <Route path="/gps" element={<Record />} />
         <Route path="/actividad" element={<ActivityForm />} />
         <Route path="/actividad/:id" element={<ActivityForm />} />
         <Route path="*" element={<Navigate to="/hoy" replace />} />

@@ -1,6 +1,8 @@
 import Dexie, { type Table } from 'dexie'
 import { addGameFields } from '../domain/backup'
+import type { Fix, Route } from '../domain/gps'
 import type { Activity, Challenge, PlanDay } from '../domain/types'
+import type { Recording } from '../state/recorder'
 
 export interface KV { key: string; value: unknown }
 
@@ -9,6 +11,10 @@ export class LazyDB extends Dexie {
   planDays!: Table<PlanDay, [string, string]>
   activities!: Table<Activity, string>
   kv!: Table<KV, string>
+  routes!: Table<Route, string>
+  /** Grabación en curso (una como mucho) y sus puntos. No van en las copias. */
+  recording!: Table<Recording, string>
+  points!: Table<Fix & { seq?: number }, number>
 
   constructor(name = 'lazyiron') {
     super(name)
@@ -20,5 +26,6 @@ export class LazyDB extends Dexie {
       kv: 'key',
     })
     this.version(2).stores({}).upgrade((tx) => tx.table('challenges').toCollection().modify((c, ref) => { ref.value = addGameFields(c) }))
+    this.version(3).stores({ routes: 'activityId', recording: 'id', points: '++seq' })
   }
 }

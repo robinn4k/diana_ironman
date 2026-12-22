@@ -170,3 +170,10 @@ describe('entrenar con cabeza', () => {
     expect(G.needsRecovery({ pain: 1, effort: 7 })).toBe(false)
   })
 })
+
+it('una actividad GPS da los mismos XP que una manual', () => {
+  const ch = challenge()
+  const plan = generatePlan(ch)
+  const xp = (source: 'gps' | 'manual') => G.computeGame({ challenge: ch, days: plan, backups: [], today: '2026-06-03', activities: [act('2026-06-02', 'run', 5000, { source })] }).xp
+  expect(xp('gps')).toEqual(xp('manual'))
+})

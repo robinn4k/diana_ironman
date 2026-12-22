@@ -1,5 +1,7 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { db } from '../db/repo'
 import { totals } from '../domain/plan'
 import { estimateEnd, fractions, overall, progressCurve, records } from '../domain/stats'
 import { DISCIPLINES, type Discipline } from '../domain/types'
@@ -8,11 +10,13 @@ import { t } from '../i18n/es'
 import { cap, longDate, shortDate } from '../i18n/format'
 import { useChallenge } from '../state/app'
 import { Bar, Choice, KindBadge, KindIcon, Title } from '../ui/bits'
+import { RouteThumb } from '../ui/RouteThumb'
 import { Curve } from '../ui/Curve'
 
 export function Progress() {
   const { challenge, days, activities, today, settings: { units } } = useChallenge()
   const [which, setWhich] = useState<Discipline | 'all'>('all')
+  const routes = useLiveQuery(() => db.routes.where('activityId').anyOf(activities.filter((a) => a.source === 'gps').map((a) => a.id)).toArray(), [activities]) ?? []
   const done = totals(activities)
   const f = fractions(challenge.goals, activities)
   const curve = useMemo(() => progressCurve(challenge, days, activities, today, which), [challenge, days, activities, today, which])
@@ -59,6 +63,14 @@ export function Progress() {
           </div>
         ))}
       </section>
+      {routes.length > 0 && <section className="card">
+        <h2 className="mb-3 text-2xl">{t.gps.routes}</h2>
+        <ul className="flex gap-3 overflow-x-auto pb-1">
+          {history.flatMap((a) => { const r = routes.find((x) => x.activityId === a.id); return r ? [
+            <li key={a.id}><Link to={`/actividad/${a.id}`} className="grid justify-items-center gap-1 text-sm font-bold"><RouteThumb route={r} size={104} />
+              <span className="flex items-center gap-1"><KindIcon kind={a.discipline} size={18} />{formatDistance(a.meters, units, a.discipline)}</span><span className="font-medium text-muted">{shortDate(a.date)}</span></Link></li>] : [] })}
+        </ul>
+      </section>}
       <section>
         <h2 className="text-2xl">{t.progress.history}</h2>
         {!history.length ? <p className="mt-2 text-muted">{t.progress.empty}</p> : <>

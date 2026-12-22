@@ -1,4 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import { useRecorder } from '../state/recorder'
 import { t } from '../i18n/es'
 
 export function UpdateToast() {
@@ -10,7 +11,9 @@ export function UpdateToast() {
       })
     },
   })
-  if (!ready) return null
+  // Actualizar recarga la app: nunca se ofrece a media grabación.
+  const { recording } = useRecorder()
+  if (!ready || recording) return null
   return (
     <div role="status" className="safe-top fixed inset-x-3 top-0 z-50">
       <div className="card mx-auto flex max-w-lg items-center gap-2 border-2 border-line text-sm font-semibold">
