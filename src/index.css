@@ -125,3 +125,6 @@
   .confetti { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Borde blanco de pegatina para las mascotas dibujadas, a juego con las fotos recortadas. */
+.sticker { filter: drop-shadow(1.500px 0 0 #fff) drop-shadow(-1.500px 0 0 #fff) drop-shadow(0 1.500px 0 #fff) drop-shadow(0 -1.500px 0 #fff) drop-shadow(0 1px 1px rgb(60 40 25 / 0.45)); }

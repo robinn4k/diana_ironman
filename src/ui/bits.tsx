@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
+import { lang, LANGS, setLang, type Lang } from '../i18n/lang'
 import type { Discipline } from '../domain/types'
 import { BackIcon, BikeIcon, RestIcon, RunIcon, SwimIcon, XIcon } from './icons'
 
@@ -90,6 +91,11 @@ export function Choice<T extends string | number>({ label, value, options, onCha
       ))}
     </div>
   )
+}
+
+export function LanguagePicker({ label = false }: { label?: boolean }) {
+  const pick = <Choice label={t.profile.language} value={lang} onChange={setLang} options={(Object.keys(LANGS) as Lang[]).map((l) => ({ value: l, label: <span lang={l}>{LANGS[l]}</span> }))} />
+  return label ? <Group label={t.profile.language}>{pick}</Group> : <div className="mb-5 flex justify-center">{pick}</div>
 }
 
 export function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string | null; children: ReactNode }) {

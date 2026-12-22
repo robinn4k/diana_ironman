@@ -1,6 +1,6 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useRecorder } from '../state/recorder'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 
 export function UpdateToast() {
   const { needRefresh: [ready, setReady], updateServiceWorker } = useRegisterSW({

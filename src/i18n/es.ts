@@ -1,9 +1,9 @@
-/** Todos los textos visibles de la app viven en este fichero. */
+/** Textos en español. Es el idioma de referencia: en.ts y de.ts deben tener las mismas claves. */
 const MAX = 180
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 const day = (n: number) => plural(n, 'día', 'días')
 
-export const t = {
+export const es = {
   app: { name: 'Lazy Iron', loading: 'Desperezándose…' },
   nav: { label: 'Secciones', today: 'Hoy', adventure: 'Aventura', plan: 'Plan', progress: 'Progreso', profile: 'Perfil' },
   update: { ready: 'Hay una versión nueva. Tus datos no se tocan.', apply: 'Actualizar', later: 'Luego' },
@@ -179,6 +179,7 @@ export const t = {
   profile: {
     title: 'Perfil',
     settings: 'Ajustes',
+    language: 'Idioma',
     mode: 'Aspecto',
     modes: { auto: 'Automático', light: 'Claro', dark: 'Oscuro' },
     sound: 'Sonido en las celebraciones',
@@ -371,7 +372,7 @@ export const t = {
     while: 'Buenas noticias',
     whileBody: 'Por tus descansos y misiones. Descansar también suma.',
     checkpoint: (name: string) => `¡${name} se une a la pandilla!`,
-    pets: (n: number) => (n === 1 ? 'Se une a tu pandilla' : 'Se unen a tu pandilla'),
+    pets: (n: number): string => (n === 1 ? 'Se une a tu pandilla' : 'Se unen a tu pandilla'),
     level: (n: number) => `¡Nivel ${n}!`,
     world: (w: string) => `¡${w}, completado!`,
     finished: '¡Lo has hecho!',
@@ -422,3 +423,5 @@ export const t = {
     failed: 'No se ha podido crear la imagen. Vuelve a entrar en esta pantalla.',
   },
 }
+
+export type Texts = typeof es

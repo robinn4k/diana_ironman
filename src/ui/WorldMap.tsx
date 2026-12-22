@@ -1,7 +1,7 @@
 import { CHECKPOINTS, type Checkpoint, type Game } from '../domain/game'
 import type { CharacterData } from '../domain/rewards'
 import type { Discipline } from '../domain/types'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { Character } from './Character'
 import { CHECKPOINT_PETS } from '../domain/pets'
 import { GiftIcon, LockIcon } from './icons'

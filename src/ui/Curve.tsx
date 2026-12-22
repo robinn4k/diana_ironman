@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { CurvePoint } from '../domain/stats'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { monthDay } from '../i18n/format'
 
 const W = 340, H = 190, L = 34, R = 8, T = 10, B = 24

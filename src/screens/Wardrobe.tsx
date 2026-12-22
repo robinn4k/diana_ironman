@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { patchSettings, setKV } from '../db/repo'
 import { isUnlocked, REWARDS, SLOTS, SPECIES, type CharacterData, type Slot } from '../domain/rewards'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { useChallenge } from '../state/app'
 import { Field, Sheet } from '../ui/bits'
 import { Character } from '../ui/Character'

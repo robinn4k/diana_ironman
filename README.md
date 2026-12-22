@@ -46,7 +46,8 @@ npm run build
 
 - `src/domain`: lógica pura y sus tests (plan, unidades, juego, GPS, copias).
 - `src/db`: IndexedDB con Dexie. Una versión publicada no se edita: se añade otra con su migración, su paso en `MIGRATIONS` y sus tests.
-- `src/i18n/es.ts`: todos los textos.
+- `src/i18n/`: todos los textos, en español (`es.ts`, la referencia), inglés y alemán. Un test comprueba que no falte ninguno.
+- `src/assets/logros/`: pegatinas de los logros; `src/ui/medals.ts` dice cuál lleva cada uno.
 - `npm run dev` no registra el service worker: para probarlo, `npm run build` y `npm run preview`.
 
 Solo se guardan hechos (reto, plan y actividades). XP, nivel, racha y logros se calculan siempre, así que editar, borrar o restaurar los deja correctos.
@@ -68,6 +69,9 @@ Solo se guardan hechos (reto, plan y actividades). XP, nivel, racha y logros se 
 - Hay un reto activo; al empezar otro, el anterior se archiva.
 - El nivel 10 puede llegar antes de acabar gracias a los extras; la Meta Final solo con los tres mundos completos.
 - La arena de la paleta se usa un paso más oscura en los iconos para que se lean sobre blanco, y cada disciplina lleva siempre icono o texto.
+- El idioma se elige al empezar o en Perfil → Ajustes, se guarda en cada dispositivo y por defecto es español. El nombre y la descripción de la instalación siguen en español.
+- Los nombres de los gatitos y perritos no se traducen.
+- Los logros sin foto llevan una mascota dibujada.
 
 ## Licencias de terceros
 

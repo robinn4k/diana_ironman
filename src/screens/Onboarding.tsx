@@ -4,14 +4,14 @@ import { askPersistence, createChallenge, patchSettings, setKV } from '../db/rep
 import { generatePlan } from '../domain/plan'
 import { averageSession, dayStatus } from '../domain/status'
 import type { Challenge, PlanDay } from '../domain/types'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { useApp } from '../state/app'
 import { installPrompt, isIOS, isStandalone } from '../state/install'
 import { Calendar } from '../ui/Calendar'
 import { ShareIcon } from '../ui/icons'
 import { Issues } from '../ui/Issues'
 import { SpeciesPicker } from './Wardrobe'
-import { Field } from '../ui/bits'
+import { Field, LanguagePicker } from '../ui/bits'
 import type { CharacterData } from '../domain/rewards'
 import { RestoreButton } from './Backup'
 import { ChallengeForm, newDraft } from './ChallengeForm'
@@ -21,6 +21,7 @@ function Install({ onNext }: { onNext: () => void }) {
   const prompt = installPrompt()
   return (
     <div className="grid gap-5">
+      <LanguagePicker />
       <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="mx-auto size-28 rounded-[26px]" />
       <h1 className="text-center text-3xl">{t.install.title}</h1>
       {ios ? <>
@@ -63,6 +64,7 @@ export function Onboarding() {
 
   if (step === 'install') return <Install onNext={() => go('create')} />
   if (step === 'create') return (<>
+    {isStandalone() && <LanguagePicker />}
     <h1 className="mb-3 text-4xl">{t.create.title}</h1>
     <ChallengeForm draft={draft} onChange={setDraft} onDone={(c) => { setMade({ challenge: c, days: generatePlan(c) }); go('character') }} />
     <div className="mt-8 grid gap-2"><p className="text-center text-sm text-muted">{t.create.haveBackup}</p><RestoreButton /></div>

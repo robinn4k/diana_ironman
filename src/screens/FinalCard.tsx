@@ -4,7 +4,7 @@ import { totals } from '../domain/plan'
 import { DISCIPLINES } from '../domain/types'
 import { formatDistance, formatDuration } from '../domain/units'
 import { diffDays } from '../domain/dates'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { useChallenge } from '../state/app'
 import { downloadFile, shareFile } from '../state/backup'
 import { KindIcon, Title } from '../ui/bits'
@@ -115,12 +115,7 @@ export function FinalCard() {
         const photo = new Image()
         photo.src = src
         await photo.decode()
-        g.save()
-        g.beginPath()
-        g.arc(x + 52, 1685 + 52, 37.4, 0, Math.PI * 2)
-        g.clip()
-        g.drawImage(photo, x + 14.6, 1685 + 14.6, 74.8, 74.8)
-        g.restore()
+        g.drawImage(photo, x, 1685, 104, 104)
       }
       text(t.card.badges(medals.length), W / 2, 1835, 38, INK, 'center', false)
       const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))

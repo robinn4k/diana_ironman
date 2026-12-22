@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { t } from './i18n/es'
+import { t } from './i18n'
 import { Adventure } from './screens/Adventure'
 import { FinalCard } from './screens/FinalCard'
 import { ActivityForm } from './screens/ActivityForm'

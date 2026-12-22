@@ -1,5 +1,5 @@
 import type { CharacterData, Reward, RewardId } from '../domain/rewards'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { Character } from './Character'
 
 const THEME: Partial<Record<RewardId, string>> = { sand: '#cbbf90', rosa: '#d58198', latte: '#cfa48f' }

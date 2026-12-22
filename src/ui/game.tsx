@@ -1,14 +1,15 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { LEVEL_XP, XP_MISSION, XP_REST, type Achievement, type AchievementId, type Game, type Mission, type Week } from '../domain/game'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { monthDay } from '../i18n/format'
+import { locale } from '../i18n/lang'
 import { Bar, KindIcon, Sheet, type Kind } from './bits'
 import { MISSION_PETS } from '../domain/pets'
 import { MEDALS } from './medals'
 import { PetFace } from './PetFace'
 import { FlameIcon, LockIcon, ShieldIcon, TargetIcon } from './icons'
 
-const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' })
+const nf = new Intl.NumberFormat(locale, { useGrouping: 'always' })
 
 export function XpSheet({ game, onClose }: { game: Game; onClose: () => void }) {
   return (
@@ -106,12 +107,9 @@ export function Missions({ weeks }: { weeks: Week[] }) {
   )
 }
 
-const HUES = ['var(--swim)', 'var(--bike)', 'var(--run)', 'var(--rest)']
-export function Medal({ id, index, unlocked, size = 60 }: { id: AchievementId; index: number; unlocked: boolean; size?: number }) {
+export function Medal({ id, index, unlocked, size = 68 }: { id: AchievementId; index: number; unlocked: boolean; size?: number }) {
   const art = MEDALS[id]
-  const clip = useId()
-  const hue = HUES[index % 4]
-  // La forma cambia con el índice: cada insignia es distinta sin depender solo del color.
+  // Sin conseguir: un sello con candado, de forma distinta según el logro.
   const n = 5 + (index % 5)
   const pts = Array.from({ length: n * 2 }, (_, i) => {
     const r = i % 2 ? 26 : 29.5
@@ -120,11 +118,10 @@ export function Medal({ id, index, unlocked, size = 60 }: { id: AchievementId; i
   }).join(' ')
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-      <polygon points={pts} fill={unlocked ? hue : 'var(--sunk)'} stroke={unlocked ? hue : 'var(--line)'} strokeWidth="5" strokeLinejoin="round" />
-      {unlocked ? (typeof art === 'string'
-        ? <><clipPath id={clip}><circle cx="32" cy="32" r="23" /></clipPath><image href={art} x="9" y="9" width="46" height="46" clipPath={`url(#${clip})`} /></>
-        : <><circle cx="32" cy="32" r="23" fill="#f1f3e6" /><PetFace pet={art} mood="happy" x="14" y="13" size={36} /></>)
-        : <g transform="translate(20 20)" color="var(--muted)"><LockIcon size={24} /></g>}
+      {!unlocked ? <><polygon points={pts} fill="var(--sunk)" stroke="var(--line)" strokeWidth="5" strokeLinejoin="round" />
+        <g transform="translate(20 20)" color="var(--muted)"><LockIcon size={24} /></g></>
+        : typeof art === 'string' ? <image href={art} width="64" height="64" />
+          : <g className="sticker"><PetFace pet={art} mood="happy" x="6" y="6" size={52} /></g>}
     </svg>
   )
 }

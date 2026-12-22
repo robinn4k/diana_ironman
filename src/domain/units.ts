@@ -1,3 +1,4 @@
+import { lang, locale } from '../i18n/lang'
 import type { Discipline } from './types'
 
 export type Units = 'km' | 'mi'
@@ -19,10 +20,10 @@ export function parseDecimal(text: string): number | null {
 }
 
 export const formatNumber = (n: number, max = 2, min = 0): string =>
-  new Intl.NumberFormat('es-ES', { maximumFractionDigits: max, minimumFractionDigits: min, useGrouping: true }).format(n)
+  new Intl.NumberFormat(locale, { maximumFractionDigits: max, minimumFractionDigits: min, useGrouping: true }).format(n)
 
-/** Texto para precargar un campo: sin separador de miles y con coma. */
-export const inputNumber = (n: number, max = 3): string => String(Number(n.toFixed(max))).replace('.', ',')
+/** Texto para precargar un campo: sin separador de miles y con el decimal del idioma. */
+export const inputNumber = (n: number, max = 3): string => String(Number(n.toFixed(max))).replace('.', lang === 'en' ? '.' : ',')
 
 /** La natación se muestra en metros por debajo de 10 km; lo demás, en km o millas. */
 export function formatDistance(m: number, units: Units, discipline?: Discipline): string {

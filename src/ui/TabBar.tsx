@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { CalendarIcon, ChartIcon, HomeIcon, MapIcon, UserIcon } from './icons'
 
 export function TabBar({ simple }: { simple: boolean }) {

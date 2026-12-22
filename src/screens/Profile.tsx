@@ -4,9 +4,9 @@ import { diffDays } from '../domain/dates'
 import { MAX_DAYS, replan } from '../domain/plan'
 import { DISCIPLINES, LEVELS } from '../domain/types'
 import { fromMeters, inputNumber, parseDecimal, toMeters } from '../domain/units'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { useChallenge } from '../state/app'
-import { Choice, Confirm, Field, Group, KindIcon, Sheet, Title, Toggle } from '../ui/bits'
+import { Choice, Confirm, Field, Group, KindIcon, LanguagePicker, Sheet, Title, Toggle } from '../ui/bits'
 import { Achievements, Missions } from '../ui/game'
 import { isDev } from '../state/clock'
 import { FontCard } from './FontCard'
@@ -66,6 +66,7 @@ export function Profile() {
       {isDev() && <DevPanel />}
       <section className="card grid gap-4">
         <h2 className="text-2xl">{t.profile.settings}</h2>
+        <LanguagePicker label />
         <Group label={t.create.units}><Choice label={t.create.units} value={settings.units} onChange={(units) => void patchSettings({ units })} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: 'mi' }]} /></Group>
         <Group label={t.profile.mode}><Choice label={t.profile.mode} value={settings.mode} onChange={(mode) => void patchSettings({ mode })}
           options={(['auto', 'light', 'dark'] as const).map((m) => ({ value: m, label: t.profile.modes[m] }))} /></Group>

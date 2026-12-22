@@ -2,7 +2,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef } from 'react'
 import type { Gap, LatLon } from '../domain/gps'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 
 /** Mapa de OpenStreetMap. Se carga aparte: quien no use el GPS no lo descarga al abrir la app. */
 export default function RouteMap({ segments, gaps, live, className = 'h-72' }: { segments: LatLon[][]; gaps: Gap[]; live?: boolean; className?: string }) {

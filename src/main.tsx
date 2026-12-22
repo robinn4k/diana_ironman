@@ -6,8 +6,10 @@ import '@fontsource-variable/quicksand'
 import './index.css'
 import { restoreFonts } from './state/font'
 import { loadRecorder } from './state/recorder'
+import { lang } from './i18n/lang'
 import { App } from './App'
 
+document.documentElement.lang = lang
 void restoreFonts()
 void loadRecorder()
 

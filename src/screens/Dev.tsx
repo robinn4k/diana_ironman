@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { db, saveActivity, syncPlan } from '../db/repo'
 import type { Discipline } from '../domain/types'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { dayOffset, isDev, newId, now, setDayOffset, setDev, today } from '../state/clock'
 import { useChallenge } from '../state/app'
 

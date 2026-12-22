@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { t } from '../i18n/es'
+import { t } from '../i18n'
 import { installedFonts, installFonts, removeFonts } from '../state/font'
 import { toast } from '../ui/toast'
 
