@@ -1,0 +1,22 @@
+import Dexie, { type Table } from 'dexie'
+import type { Activity, Challenge, PlanDay } from '../domain/types'
+
+export interface KV { key: string; value: unknown }
+
+export class LazyDB extends Dexie {
+  challenges!: Table<Challenge, string>
+  planDays!: Table<PlanDay, [string, string]>
+  activities!: Table<Activity, string>
+  kv!: Table<KV, string>
+
+  constructor(name = 'lazyiron') {
+    super(name)
+    // Nunca edites una versión ya publicada: añade otra con su upgrade y su test.
+    this.version(1).stores({
+      challenges: 'id, status',
+      planDays: '[challengeId+date], challengeId',
+      activities: 'id, challengeId, date',
+      kv: 'key',
+    })
+  }
+}
