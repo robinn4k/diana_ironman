@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie'
+import { isZip, pickFonts, unzip } from '../domain/zip'
 
 /**
  * Fuente propia: los archivos se leen en el dispositivo y no salen de él. Van en otra base de datos
@@ -67,10 +68,13 @@ export async function restoreFonts(): Promise<void> {
 }
 /** Lanza un error si algún archivo no es una fuente válida; en ese caso no cambia nada. */
 export async function installFonts(files: File[]): Promise<void> {
-  const fonts = await Promise.all(files.map(async (f) => {
+  const found = (await Promise.all(files.map(async (f) => {
     const data = await f.arrayBuffer()
-    return { name: f.name, data, weight: fontWeight(data, f.name) }
-  }))
+    if (!isZip(data)) return [{ name: f.name, data }]
+    return pickFonts(await unzip(data, (n) => pickFonts([{ name: n }]).length > 0)).map((x) => ({ ...x, name: x.name.split('/').at(-1)! }))
+  }))).flat()
+  if (!found.length) throw new Error('sin fuentes')
+  const fonts = found.map((f) => ({ ...f, weight: fontWeight(f.data, f.name) }))
   // Un grosor por archivo; el último gana.
   const all = [...new Map([...(await store.fonts.toArray()), ...fonts].map((f) => [f.weight, f])).values()]
   await apply(all)

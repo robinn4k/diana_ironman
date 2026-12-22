@@ -403,11 +403,11 @@ export const t = {
   },
   font: {
     title: 'Letra de la app',
-    body: 'Puedes usar tus propios archivos de fuente (.ttf u .otf). Se guardan solo en este dispositivo y no van en las copias. Si vienen en un ZIP, ábrelo antes en Archivos. Si es una versión de prueba con los números bloqueados, los números saldrán con la letra de la app.',
+    body: 'Puedes usar tu propia letra: elige el ZIP o los archivos .ttf u .otf. Se guarda solo en este dispositivo y no va en las copias. Si es una versión de prueba con los números bloqueados, los números saldrán con la letra de la app.',
     load: 'Cargar mi fuente',
     remove: 'Volver a la fuente de la app',
     done: 'Fuente cambiada',
-    error: 'Algún archivo no es una fuente válida. Elige archivos .ttf, .otf o .woff2.',
+    error: 'Ahí no hay una fuente válida. Elige el ZIP o archivos .ttf, .otf o .woff2.',
   },
   card: {
     make: 'Ver mi tarjeta final',
