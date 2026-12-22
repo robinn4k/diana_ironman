@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+
+:root {
+  --bg: #eaf1f8;
+  --card: #ffffff;
+  --sunk: #dbe6f1;
+  --ink: #1d2350;
+  --muted: #565d85;
+  --line: #c6d3e2;
+  --accent: #ffcf33;
+  --accent-deep: #dba400;
+  --on-accent: #1d2350;
+  --swim: #1273d4;
+  --bike: #c65a06;
+  --run: #127a4b;
+  --rest: #6f5bb5;
+  --bad: #b3364a;
+  color-scheme: light;
+}
+:root[data-mode='dark'] {
+  --bg: #12162f;
+  --card: #1c2142;
+  --sunk: #282e57;
+  --ink: #f1f3ff;
+  --muted: #aeb5dc;
+  --line: #363d6b;
+  --on-accent: #1d2350;
+  --swim: #5aa5f5;
+  --bike: #f08a3a;
+  --run: #3fbd80;
+  --rest: #ab9af0;
+  --bad: #ff8a9b;
+  color-scheme: dark;
+}
+:root[data-theme='coral'] { --accent: #ff8f7a; --accent-deep: #d4604b; }
+:root[data-theme='menta'] { --accent: #6fe0b5; --accent-deep: #35a87e; }
+:root[data-theme='lila'] { --accent: #c9b3ff; --accent-deep: #9079d6; }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-swim: var(--swim);
+  --color-bike: var(--bike);
+  --color-run: var(--run);
+  --color-rest: var(--rest);
+  --color-bad: var(--bad);
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Lilita One', 'Figtree Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; }
+  button { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--swim); outline-offset: 2px; }
+  /* Menos de 16 px hace que iOS amplíe la página al enfocar un campo. */
+  input, select, textarea { font-size: 16px; }
+}
+
+@layer components {
+  .card { background: var(--card); border-radius: 22px; padding: 16px; }
+  .num { font-family: var(--font-display); font-variant-numeric: tabular-nums; line-height: 1; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 10px 18px; border-radius: 16px; font-weight: 700;
+    background: var(--card); color: var(--ink); border: 2px solid var(--line);
+  }
+  .btn:disabled { opacity: 0.45; }
+  .btn-main {
+    background: var(--accent); color: var(--on-accent); border: 0; min-height: 60px;
+    font-size: 1.125rem; font-weight: 800; box-shadow: 0 5px 0 var(--accent-deep);
+  }
+  .btn-main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-deep); }
+  .btn-bad { color: var(--bad); }
+  .chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 48px; min-width: 48px; padding: 6px 14px; border-radius: 14px;
+    border: 2px solid var(--line); background: var(--card); font-weight: 650;
+  }
+  .chip[aria-pressed='true'], .chip[aria-checked='true'] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .field {
+    width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 14px;
+    border: 2px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  .field[aria-invalid='true'] { border-color: var(--bad); }
+  .safe-top { padding-top: max(16px, env(safe-area-inset-top)); }
+  .safe-x { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+}
+
+@keyframes pop { from { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.06); } to { transform: none; opacity: 1; } }
+@keyframes rise { from { transform: translateY(100%); } }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+.anim-pop { animation: pop 0.45s ease-out both; }
+.anim-rise { animation: rise 0.28s ease-out; }
+.anim-bob { animation: bob 2.6s ease-in-out infinite; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
