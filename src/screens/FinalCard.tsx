@@ -67,16 +67,16 @@ export function FinalCard() {
         g.fill()
       }
       const at = (q: string, i = 0) => art.current!.querySelectorAll<SVGSVGElement>(q)[i]
-      g.fillStyle = '#503429'
+      g.fillStyle = '#515335'
       g.fillRect(0, 0, W, H)
       g.fillStyle = '#d58198'
       g.beginPath()
       g.arc(W / 2, 640, 300, 0, Math.PI * 2)
       g.fill()
-      wave(820, '#515335')
+      wave(820, '#767b4c')
       wave(900, '#a89c70')
-      wave(980, '#ae5369')
-      text(t.app.name, W / 2, 215, 130, '#d58198')
+      wave(980, '#3b3d25')
+      text(t.app.name, W / 2, 215, 130, '#f3c6d1')
       text(t.card.headline, W / 2, 290, 48, '#ffffff', 'center', false)
       g.drawImage(await svgImage(at('[data-who]'), 460, 590), (W - 460) / 2, 370)
       const pets = art.current!.querySelectorAll<SVGSVGElement>('[data-pets] svg')
@@ -91,7 +91,7 @@ export function FinalCard() {
         const x = 230 + i * 310
         g.drawImage(await svgImage(at('[data-kind] svg', i), 84, 84), x - 42, 1040)
         text(formatDistance(done[d], units, d), x, 1195, 62, INK, 'center', true, 290)
-        text(t.kind[d], x, 1240, 32, '#7a5d52', 'center', false, 290)
+        text(t.kind[d], x, 1240, 32, '#66604a', 'center', false, 290)
       }
       const stats: [string, string][] = [
         [formatDuration(activities.reduce((s, a) => s + a.seconds, 0)), t.card.time], [t.card.days(span), t.card.duration],
@@ -101,7 +101,7 @@ export function FinalCard() {
         const x = i % 2 ? 780 : 300
         const y = 1360 + Math.floor(i / 2) * 150
         text(v, x, y, 70, INK, 'center', true, 420)
-        text(l, x, y + 46, 32, '#7a5d52', 'center', false, 440)
+        text(l, x, y + 46, 32, '#66604a', 'center', false, 440)
       })
       const medals = art.current!.querySelectorAll<SVGSVGElement>('[data-medals] > svg')
       const n = Math.min(8, medals.length)

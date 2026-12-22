@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#503429"/>
+  <rect width="512" height="512" fill="#515335"/>
   <path d="M138 200l-8-104q0-20 18-10l82 54zM374 200l8-104q0-20-18-10l-82 54z" fill="#d58198" stroke="#d58198" stroke-width="14" stroke-linejoin="round"/>
   <path d="M154 154l-4-40 36 24zM358 154l4-40-36 24z" fill="#ae5369"/>
   <ellipse cx="256" cy="236" rx="136" ry="116" fill="#d58198"/>
@@ -9,5 +9,5 @@
   <path d="M408 96h40l-40 46h40" fill="none" stroke="#f9dbe2" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M0 350q128-56 256 0t256 0v162H0z" fill="#8d9160"/>
   <path d="M0 400q128-50 256 0t256 0v112H0z" fill="#cbbf90"/>
-  <path d="M0 450q128-46 256 0t256 0v62H0z" fill="#ae5369"/>
+  <path d="M0 450q128-46 256 0t256 0v62H0z" fill="#503429"/>
 </svg>

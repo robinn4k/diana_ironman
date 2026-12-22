@@ -28,7 +28,7 @@ const Cloud = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
 function Scenery() {
   return (<>
     {/* Meta */}
-    <rect width={W} height="260" fill="#f9dbe2" /><circle cx="296" cy="52" r="26" fill="#e9d9a0" />
+    <rect width={W} height="260" fill="#e6ecd2" /><circle cx="296" cy="52" r="26" fill="#e9d9a0" />
     <path d="M-10 250L78 118l40 44 62-112 66 118 38-44 86 126z" fill="#8a5b45" /><path d="M180 50l27 48-15-7-12 13-13-13-13 9z" fill="#fff" />
     <Cloud x={62} y={62} s={0.9} />
     {/* Sendero */}
@@ -41,7 +41,7 @@ function Scenery() {
     <g stroke="#fff" strokeWidth="5" strokeLinecap="round"><path d="M300 590v-46M300 544l-18-11M300 544l19-8M300 544v21" /></g><circle cx="300" cy="544" r="4" fill="#503429" />
     <g transform="translate(44 6)"><path d="M150 764v-26" stroke="#503429" strokeWidth="5" /><rect x="128" y="722" width="46" height="21" rx="4" fill="#fff" stroke="#503429" strokeWidth="2.500" /><path d="M137 732h26l-6-5M163 732l-6 5" stroke="#ae5369" strokeWidth="3" fill="none" strokeLinecap="round" /></g>
     {/* Mar */}
-    <path d="M0 798q60-22 130-6t130-6 100-6v300H0z" fill="#f3e8c6" /><path d="M0 818q50-18 110-4t130-6 120-4v276H0z" fill="#e4a3b4" /><path d="M0 900q60-20 120-4t120-2 120-4v190H0z" fill="#d58198" /><path d="M0 1006q70-18 130-4t120-2 110-4v84H0z" fill="#bd647c" />
+    <path d="M0 798q60-22 130-6t130-6 100-6v300H0z" fill="#f3e8c6" /><path d="M0 818q50-18 110-4t130-6 120-4v276H0z" fill="#a9bb98" /><path d="M0 900q60-20 120-4t120-2 120-4v190H0z" fill="#8aa382" /><path d="M0 1006q70-18 130-4t120-2 110-4v84H0z" fill="#6c8766" />
     <g fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".55"><path d="M70 870q7-7 14 0t14 0M250 930q7-7 14 0t14 0M150 1030q7-7 14 0t14 0M294 1040q7-7 14 0t14 0M36 960q7-7 14 0t14 0" /></g>
     <path d="M206 864h44l-9 14h-26z" fill="#503429" /><path d="M227 860v-32l19 28z" fill="#fff" />
     <path d="M206 1040q14-14 30 0-16 14-30 0zM206 1040l-10-8v16z" fill="#e9d9a0" /><circle cx="228" cy="1037" r="1.800" fill="#503429" />

@@ -2,7 +2,7 @@ import type { CharacterData, Reward, RewardId } from '../domain/rewards'
 import { t } from '../i18n/es'
 import { Character } from './Character'
 
-const THEME: Partial<Record<RewardId, string>> = { sand: '#cbbf90', leaf: '#a9b07d', latte: '#cfa48f' }
+const THEME: Partial<Record<RewardId, string>> = { sand: '#cbbf90', rosa: '#d58198', latte: '#cfa48f' }
 export const rewardHow = (r: Reward): string => {
   if ('level' in r.by) return t.rewards.byLevel(r.by.level)
   const [d, p] = r.by.checkpoint.split('-')

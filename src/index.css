@@ -2,15 +2,15 @@
 
 :root {
   /* Paleta: rosa viejo #d58198 · palo de rosa #ae5369 · arena #a89c70 · ébano #515335 · café #503429 */
-  --bg: #fbf0f2;
+  --bg: #f1f3e6;
   --card: #ffffff;
-  --sunk: #f3dfe3;
+  --sunk: #e1e6cd;
   --ink: #503429;
-  --muted: #7a5d52;
-  --line: #e6cad0;
-  --accent: #d58198;
-  --accent-deep: #ae5369;
-  --on-accent: #3a241b;
+  --muted: #66604a;
+  --line: #cfd6b4;
+  --accent: #9aa565;
+  --accent-deep: #515335;
+  --on-accent: #2b2d18;
   --swim: #ae5369;
   /* La arena original no contrasta lo bastante en iconos sobre blanco: un paso más oscura. */
   --bike: #91834a;
@@ -23,12 +23,12 @@
   color-scheme: light;
 }
 :root[data-mode='dark'] {
-  --bg: #241612;
-  --card: #33211a;
-  --sunk: #4a3228;
-  --ink: #fbeef0;
-  --muted: #d3b5ab;
-  --line: #5e4236;
+  --bg: #1c1e13;
+  --card: #282b1b;
+  --sunk: #3a3e28;
+  --ink: #f0f2e2;
+  --muted: #bfc4a5;
+  --line: #4d5236;
   --swim: #d97590;
   --bike: #c9b566;
   --run: #7d8a45;
@@ -38,7 +38,8 @@
   color-scheme: dark;
 }
 :root[data-theme='sand'] { --accent: #cbbf90; --accent-deep: #a89c70; }
-:root[data-theme='leaf'] { --accent: #a9b07d; --accent-deep: #515335; }
+:root[data-theme='rosa'] { --accent: #d58198; --accent-deep: #ae5369; --on-accent: #3a241b; }
+:root[data-theme='rosa'][data-mode='light'] { --bg: #fbf0f2; --sunk: #f3dfe3; --muted: #7a5d52; --line: #e6cad0; }
 :root[data-theme='latte'] { --accent: #cfa48f; --accent-deep: #8a5b45; }
 
 @theme inline {

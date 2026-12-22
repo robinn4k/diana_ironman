@@ -26,8 +26,8 @@ export function CharacterCard() {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState(character.name)
   const save = (c: CharacterData) => void setKV('character', c)
-  const current = (slot: Slot) => (slot === 'theme' ? (settings.theme === 'rosa' ? undefined : settings.theme) : who[slot])
-  const wear = (slot: Slot, id?: string) => (slot === 'theme' ? void patchSettings({ theme: id ?? 'rosa' }) : save({ ...character, [slot]: id }))
+  const current = (slot: Slot) => (slot === 'theme' ? (settings.theme === 'verde' ? undefined : settings.theme) : who[slot])
+  const wear = (slot: Slot, id?: string) => (slot === 'theme' ? void patchSettings({ theme: id ?? 'verde' }) : save({ ...character, [slot]: id }))
   return (
     <section className="card flex items-center gap-4">
       <Character who={who} className="h-36 shrink-0" />

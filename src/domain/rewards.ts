@@ -5,13 +5,13 @@ export type Species = (typeof SPECIES)[number]
 export type Slot = 'color' | 'hat' | 'outfit' | 'accessory' | 'theme'
 export const SLOTS: Slot[] = ['color', 'hat', 'outfit', 'accessory', 'theme']
 export type RewardId = 'cream' | 'pink' | 'olive' | 'cocoa' | 'swimcap' | 'helmet' | 'headband' | 'crown' | 'pajama' | 'jersey' | 'singlet' | 'robe' |
-  'goggles' | 'ring' | 'shades' | 'medal' | 'mug' | 'cape' | 'sand' | 'leaf' | 'latte'
+  'goggles' | 'ring' | 'shades' | 'medal' | 'mug' | 'cape' | 'sand' | 'rosa' | 'latte'
 export interface Reward { id: RewardId; slot: Slot; by: { checkpoint: Checkpoint } | { level: number } }
 
 /** Cada punto de control y cada nivel desbloquean algo concreto y conocido: nada de azar. */
 export const REWARDS: Reward[] = [
   { id: 'swimcap', slot: 'hat', by: { checkpoint: 'swim-25' } }, { id: 'goggles', slot: 'accessory', by: { checkpoint: 'swim-50' } },
-  { id: 'ring', slot: 'accessory', by: { checkpoint: 'swim-75' } }, { id: 'leaf', slot: 'theme', by: { checkpoint: 'swim-100' } },
+  { id: 'ring', slot: 'accessory', by: { checkpoint: 'swim-75' } }, { id: 'rosa', slot: 'theme', by: { checkpoint: 'swim-100' } },
   { id: 'helmet', slot: 'hat', by: { checkpoint: 'bike-25' } }, { id: 'jersey', slot: 'outfit', by: { checkpoint: 'bike-50' } },
   { id: 'shades', slot: 'accessory', by: { checkpoint: 'bike-75' } }, { id: 'sand', slot: 'theme', by: { checkpoint: 'bike-100' } },
   { id: 'headband', slot: 'hat', by: { checkpoint: 'run-25' } }, { id: 'singlet', slot: 'outfit', by: { checkpoint: 'run-50' } },

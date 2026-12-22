@@ -18,7 +18,7 @@ export interface Settings {
   simple: boolean
   sound: boolean
 }
-export const DEFAULT_SETTINGS: Settings = { units: 'km', mode: 'auto', theme: 'rosa', simple: false, sound: false }
+export const DEFAULT_SETTINGS: Settings = { units: 'km', mode: 'auto', theme: 'verde', simple: false, sound: false }
 
 export const setKV = (key: string, value: unknown) => db.kv.put({ key, value })
 export async function patchSettings(patch: Partial<Settings>): Promise<void> {

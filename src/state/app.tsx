@@ -68,7 +68,7 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
     const game = raw.challenge && !settings.simple ? computeGame({ challenge: raw.challenge, days: raw.days, activities: raw.activities, backups, today }) : null
     const character = { ...DEFAULT_CHARACTER, ...(raw.kv.character as Partial<CharacterData>) }
     const theme = REWARDS.find((r) => r.id === settings.theme)
-    if (game && theme && !isUnlocked(theme, game)) settings.theme = 'rosa'
+    if (game && theme && !isUnlocked(theme, game)) settings.theme = 'verde'
     const snap = game && raw.challenge ? snapshot(raw.challenge.id, game, raw.activities) : null
     const seen = isSeen(raw.kv.seen) ? raw.kv.seen : null
     return {
@@ -88,14 +88,14 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
   }, [value, synced])
 
   const mode = value?.settings.mode ?? 'auto'
-  const theme = value?.settings.theme ?? 'rosa'
+  const theme = value?.settings.theme ?? 'verde'
   useEffect(() => {
     const mq = matchMedia('(prefers-color-scheme: dark)')
     const apply = () => {
       const dark = mode === 'dark' || (mode === 'auto' && mq.matches)
       document.documentElement.dataset.mode = dark ? 'dark' : 'light'
       document.documentElement.dataset.theme = theme
-      document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.setAttribute('content', dark ? '#241612' : '#fbf0f2'))
+      document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()))
     }
     apply()
     mq.addEventListener('change', apply)

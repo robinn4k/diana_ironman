@@ -348,7 +348,7 @@ export const t = {
     byLevel: (n: number) => `Llega al nivel ${n}`,
     byCheckpoint: (w: string, p: string) => `Llega al ${p} % de ${w}`,
     names: {
-      swimcap: 'Gorro de piscina', goggles: 'Gafas de nadar', ring: 'Flotador', leaf: 'Tema Hoja', helmet: 'Casco', jersey: 'Maillot',
+      swimcap: 'Gorro de piscina', goggles: 'Gafas de nadar', ring: 'Flotador', rosa: 'Tema Rosa', helmet: 'Casco', jersey: 'Maillot',
       shades: 'Gafas de sol', sand: 'Tema Arena', headband: 'Cinta de pelo', singlet: 'Camiseta con dorsal', medal: 'Medalla', latte: 'Tema Café',
       cream: 'Crema', pajama: 'Pijama de rayas', pink: 'Rosa viejo', mug: 'Taza de café', olive: 'Oliva', robe: 'Albornoz',
       cocoa: 'Cacao', cape: 'Capa', crown: 'Corona',
@@ -364,7 +364,7 @@ export const t = {
     pick: 'Este soy yo',
     wardrobe: 'Vestuario',
     slots: { color: 'Color', hat: 'Cabeza', outfit: 'Ropa', accessory: 'Accesorio', theme: 'Tema de la app' },
-    none: { color: 'Natural', hat: 'Sin nada', outfit: 'Al natural', accessory: 'Ninguno', theme: 'Rosa' },
+    none: { color: 'Natural', hat: 'Sin nada', outfit: 'Al natural', accessory: 'Ninguno', theme: 'Verde' },
   },
   celebrate: {
     saved: '¡Apuntado!',
