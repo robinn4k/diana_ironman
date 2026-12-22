@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { LEVEL_XP, XP_MISSION, XP_REST, type Achievement, type Game, type Mission, type Week } from '../domain/game'
+import { useId, useState } from 'react'
+import { LEVEL_XP, XP_MISSION, XP_REST, type Achievement, type AchievementId, type Game, type Mission, type Week } from '../domain/game'
 import { t } from '../i18n/es'
 import { monthDay } from '../i18n/format'
 import { Bar, KindIcon, Sheet, type Kind } from './bits'
 import { MISSION_PETS } from '../domain/pets'
-import { Paw, PetFace } from './PetFace'
+import { MEDALS } from './medals'
+import { PetFace } from './PetFace'
 import { FlameIcon, LockIcon, ShieldIcon, TargetIcon } from './icons'
 
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' })
@@ -106,19 +107,23 @@ export function Missions({ weeks }: { weeks: Week[] }) {
 }
 
 const HUES = ['var(--swim)', 'var(--bike)', 'var(--run)', 'var(--rest)']
-export function Medal({ index, unlocked, size = 52 }: { index: number; unlocked: boolean; size?: number }) {
+export function Medal({ id, index, unlocked, size = 60 }: { id: AchievementId; index: number; unlocked: boolean; size?: number }) {
+  const art = MEDALS[id]
+  const clip = useId()
   const hue = HUES[index % 4]
   // La forma cambia con el índice: cada insignia es distinta sin depender solo del color.
   const n = 5 + (index % 5)
   const pts = Array.from({ length: n * 2 }, (_, i) => {
-    const r = i % 2 ? 24 : 29
+    const r = i % 2 ? 26 : 29.5
     const a = (Math.PI * i) / n - Math.PI / 2
     return `${(32 + r * Math.cos(a)).toFixed(1)},${(32 + r * Math.sin(a)).toFixed(1)}`
   }).join(' ')
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
       <polygon points={pts} fill={unlocked ? hue : 'var(--sunk)'} stroke={unlocked ? hue : 'var(--line)'} strokeWidth="5" strokeLinejoin="round" />
-      {unlocked ? <><circle cx="32" cy="32" r="16" fill="var(--accent)" /><g transform="translate(20 20)" color="var(--on-accent)">{index % 2 ? <Paw size={24} /> : <path d={index % 4 ? 'M12 20.500S2.500 14.500 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 6-9.500 12-9.500 12Z' : 'm12 2.500 2.800 6 6.500.8-4.800 4.500 1.300 6.500-5.800-3.200-5.800 3.200 1.300-6.500L2.700 9.300l6.500-.8Z'} fill="currentColor" />}</g></>
+      {unlocked ? (typeof art === 'string'
+        ? <><clipPath id={clip}><circle cx="32" cy="32" r="23" /></clipPath><image href={art} x="9" y="9" width="46" height="46" clipPath={`url(#${clip})`} /></>
+        : <><circle cx="32" cy="32" r="23" fill="#f1f3e6" /><PetFace pet={art} mood="happy" x="14" y="13" size={36} /></>)
         : <g transform="translate(20 20)" color="var(--muted)"><LockIcon size={24} /></g>}
     </svg>
   )
@@ -137,7 +142,7 @@ export function Achievements({ list }: { list: Achievement[] }) {
           const hidden = a.secret && !a.unlocked
           return (
             <li key={a.id} className="flex items-center gap-3">
-              <Medal index={i} unlocked={a.unlocked} />
+              <Medal id={a.id} index={i} unlocked={a.unlocked} />
               <div className="flex-1"><p className={`font-bold ${a.unlocked ? '' : 'text-muted'}`}>{hidden ? t.achievements.secret : x.name}</p>
                 <p className="text-sm text-muted">{hidden ? x.hint : x.how}</p>
                 {!a.unlocked && a.need > 1 && <div className="mt-1.5"><Bar value={a.have / a.need} label={x.name} /></div>}</div>

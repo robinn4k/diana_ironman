@@ -26,6 +26,8 @@ async function svgImage(el: SVGSVGElement, w: number, h: number): Promise<HTMLIm
   copy.setAttribute('height', String(h))
   copy.setAttribute('color', getComputedStyle(el).color)
   copy.removeAttribute('class')
+  // Safari no pinta fotos dentro de un SVG convertido en imagen: se dibujan aparte.
+  copy.querySelectorAll('image').forEach((x) => x.remove())
   const text = new XMLSerializer().serializeToString(copy).replace(/var\((--[\w-]+)\)/g, (_, v: string) => css.getPropertyValue(v).trim())
   const img = new Image()
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`
@@ -105,7 +107,21 @@ export function FinalCard() {
       })
       const medals = art.current!.querySelectorAll<SVGSVGElement>('[data-medals] > svg')
       const n = Math.min(8, medals.length)
-      for (let i = 0; i < n; i++) g.drawImage(await svgImage(medals[i], 104, 104), W / 2 - (n * 114) / 2 + i * 114 + 5, 1685)
+      for (let i = 0; i < n; i++) {
+        const x = W / 2 - (n * 114) / 2 + i * 114 + 5
+        g.drawImage(await svgImage(medals[i], 104, 104), x, 1685)
+        const src = medals[i].querySelector('image')?.getAttribute('href')
+        if (!src) continue
+        const photo = new Image()
+        photo.src = src
+        await photo.decode()
+        g.save()
+        g.beginPath()
+        g.arc(x + 52, 1685 + 52, 37.4, 0, Math.PI * 2)
+        g.clip()
+        g.drawImage(photo, x + 14.6, 1685 + 14.6, 74.8, 74.8)
+        g.restore()
+      }
       text(t.card.badges(medals.length), W / 2, 1835, 38, INK, 'center', false)
       const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
       if (!blob) throw new Error('canvas')
@@ -127,7 +143,7 @@ export function FinalCard() {
         <Character who={who} pose="cheer" data-who="" />
         <div data-pets="">{(['swim-25', 'bike-25', 'run-75', 'bike-75'] as const).map((c) => <PetFace key={c} pet={CHECKPOINT_PETS[c]} mood="happy" />)}</div>
         <div data-kind="">{DISCIPLINES.map((d) => <KindIcon key={d} kind={d} />)}</div>
-        <div data-medals="">{game.achievements.map((a, i) => a.unlocked && <Medal key={a.id} index={i} unlocked />)}</div>
+        <div data-medals="">{game.achievements.map((a, i) => a.unlocked && <Medal key={a.id} id={a.id} index={i} unlocked />)}</div>
       </div>
       {failed ? <p role="alert" className="card">{t.card.failed}</p> : url ? <img src={url} alt={t.card.alt} className="mx-auto max-h-[62dvh] rounded-2xl" /> : <p>{t.app.loading}</p>}
       <button className="btn btn-main" disabled={!file} onClick={share}><ShareIcon />{t.card.share}</button>

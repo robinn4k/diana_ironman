@@ -63,7 +63,7 @@ export function Celebrate({ data }: { data: Celebration }) {
           <ul className="flex flex-wrap gap-3">{data.checkpoints.map((c) => <li key={c} className="anim-pop grid justify-items-center text-sm font-semibold"><PetFace pet={CHECKPOINT_PETS[c]} mood="happy" size={64} />{CHECKPOINT_PETS[c].name}</li>)}</ul></div>}
         {rewards.length > 0 && <div className="card"><p className="mb-2 font-bold">{t.celebrate.unlocked}</p>
           <ul className="flex flex-wrap items-end gap-3">{rewards.map((r) => <li key={r.id} className="grid w-20 justify-items-center gap-1 text-center text-sm font-semibold"><RewardPreview reward={r} who={who} size={56} />{t.rewards.names[r.id]}</li>)}</ul></div>}
-        {data.achievements.length > 0 && <ul className="card grid gap-2">{data.achievements.map((a) => <li key={a} className="flex items-center gap-3 font-bold"><Medal size={40} unlocked index={game?.achievements.findIndex((x) => x.id === a) ?? 0} />{t.achievements.items[a].name}</li>)}</ul>}
+        {data.achievements.length > 0 && <ul className="card grid gap-2">{data.achievements.map((a) => <li key={a} className="flex items-center gap-3 font-bold"><Medal id={a} size={72} unlocked index={game?.achievements.findIndex((x) => x.id === a) ?? 0} />{t.achievements.items[a].name}</li>)}</ul>}
         {prizes.map((p) => <p key={p} className="card flex items-center gap-3 border-2 border-accent font-bold"><GiftIcon className="shrink-0" />{t.celebrate.prize(challenge.prizes[p])}</p>)}
         <button className={`btn btn-main w-full shrink-0 ${data.big ? 'sticky bottom-[max(16px,env(safe-area-inset-bottom))]' : ''}`} onClick={close}>{data.big ? t.celebrate.great : t.celebrate.ok}</button>
       </div>
