@@ -200,7 +200,7 @@ function Form({ old, gps }: { old?: Activity; gps?: Recording }) {
       )}
 
       <details className="card" open={!!old && (effort !== undefined || pain !== undefined || !!sleep || !!notes)}>
-        <summary className="flex min-h-10 items-center font-bold">{t.activity.more}</summary>
+        <summary className="flex min-h-12 items-center font-bold">{t.activity.more}</summary>
         <div className="mt-3 grid gap-5">
           <Group label={t.activity.effort} hint={t.activity.effortHint}>
             <div className="grid grid-cols-5 gap-2">
