@@ -107,7 +107,7 @@ export function Missions({ weeks }: { weeks: Week[] }) {
   )
 }
 
-export function Medal({ id, index, unlocked, size = 68 }: { id: AchievementId; index: number; unlocked: boolean; size?: number }) {
+export function Medal({ id, index, unlocked, size = 76 }: { id: AchievementId; index: number; unlocked: boolean; size?: number }) {
   const art = MEDALS[id]
   // Sin conseguir: un sello con candado, de forma distinta según el logro.
   const n = 5 + (index % 5)
