@@ -12,6 +12,8 @@ for (const [name, size, scale] of [
     <div style="width:${size}px;height:${size}px">${svg.replace('viewBox="0 0 512 512"',
       `viewBox="${scale === 1 ? '0 0 512 512' : '-41 -82 594 594'}" preserveAspectRatio="none" width="${size}" height="${size}"`)
       .replace(/M0 (\d+)q128-(\d+) 256 0t256 0v\d+H0z/g, 'M-256 $1q128 $2 256 0t256 0t256 0t256 0v400H-256z')}</div>`)
+  await page.evaluate(() => Promise.all([...document.querySelectorAll('image')].map((i) => i.decode?.())))
+  await page.waitForTimeout(150)
   await page.screenshot({ path: `public/${name}.png` })
 }
 await browser.close()
